@@ -1,0 +1,22 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = "shared"
+
+include("postgres-starter")
+include("redis-starter")
+include("s3-starter")
+include("security-starter")
+include("utils")
+include("web-starter")
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+}
