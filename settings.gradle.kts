@@ -7,6 +7,7 @@ pluginManagement {
 
 rootProject.name = "shared"
 
+include("optimistic-lock-starter")
 include("postgres-starter")
 include("redis-starter")
 include("s3-starter")
