@@ -10,7 +10,7 @@ import ru.lukesv.shared.starters.postgres.annotations.Postgres;
 import javax.sql.DataSource;
 
 /**
- * Конфигурация транзакций для работы с postgres.
+ * Конфигурация транзакций postgres.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableTransactionManagement

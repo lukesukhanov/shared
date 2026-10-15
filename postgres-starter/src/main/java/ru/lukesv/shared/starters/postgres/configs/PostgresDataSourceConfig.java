@@ -11,7 +11,7 @@ import ru.lukesv.shared.starters.postgres.annotations.Postgres;
 import javax.sql.DataSource;
 
 /**
- * Конфигурация источника данных для работы с postgres.
+ * Конфигурация источника данных postgres.
  */
 @Configuration(proxyBeanMethods = false)
 class PostgresDataSourceConfig {
