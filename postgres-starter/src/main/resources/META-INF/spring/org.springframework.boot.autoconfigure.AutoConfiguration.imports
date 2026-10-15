@@ -1,0 +1,3 @@
+ru.lukesv.shared.starters.postgres.configs.PostgresDataSourceConfig
+ru.lukesv.shared.starters.postgres.configs.PostgresLiquibaseConfig
+ru.lukesv.shared.starters.postgres.configs.PostgresTransactionConfig
