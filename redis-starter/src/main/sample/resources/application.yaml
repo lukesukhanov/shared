@@ -1,0 +1,27 @@
+# Настройки spring.
+spring:
+  # Отключение автоконфигураций.
+  autoconfigure.exclude:
+    - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+
+# Кастомные общие настройки.
+ru.lukesv.shared:
+  # Настройки redis.
+  redis:
+    # Хост.
+    host: ${REDIS_HOST}
+
+    # Порт.
+    port: ${REDIS_PORT}
+
+    # Название БД.
+    database: ${REDIS_DB_NAME}
+
+    # Логин.
+    user: ${REDIS_LOGIN}
+
+    # Пароль.
+    password: ${REDIS_PASSWORD}
+
+    # Версия протокола RESP.
+    redis-protocol: RESP3
