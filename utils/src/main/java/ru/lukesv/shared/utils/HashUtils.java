@@ -18,7 +18,7 @@ import java.util.Base64;
 public final class HashUtils {
     //region Constants
 
-    public static final Base64.Encoder BASE_64_ENCODER_WITHOUT_PADDING = Base64.getUrlEncoder().withoutPadding();
+    private static final Base64.Encoder BASE_64_ENCODER_WITHOUT_PADDING = Base64.getUrlEncoder().withoutPadding();
 
     private static final String SHA_256_ALGORITHM = "SHA-256";
 
