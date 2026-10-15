@@ -1,0 +1,10 @@
+# Настройки spring.
+spring:
+  # Настройки безопасности.
+  security:
+    # Настройки сервера ресурсов OAuth2.
+    oauth2.resourceserver:
+      # Настройки ожидаемого access токена.
+      jwt:
+        # Ожидаемый URI сервера авторизации, выпустившего access токен.
+        issuer-uri: http://127.0.0.1:8080/realms/lukesv
