@@ -1,0 +1,18 @@
+# Кастомные общие настройки.
+ru.lukesv.shared:
+  # Настройки клиента S3.
+  s3:
+    # URL сервера S3.
+    server-url: http://127.0.0.1:9000
+
+    # Access key.
+    access-key: admin
+
+    # Secret key.
+    secret-key: 12345678
+
+    # Регион.
+    region: ru-1
+
+    # Максимальное число соединений.
+    max-connections: 100

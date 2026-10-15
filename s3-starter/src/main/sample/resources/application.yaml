@@ -1,0 +1,36 @@
+# Кастомные общие настройки.
+ru.lukesv.shared:
+  # Настройки клиента S3.
+  s3:
+    # URL сервера S3.
+    server-url: ${S3_SERVER_URL}
+
+    # Access key.
+    access-key: ${S3_ACCESS_KEY}
+
+    # Secret key.
+    secret-key: ${S3_SECRET_KEY}
+
+    # Регион.
+    region: ${S3_REGION}
+
+    # ???
+    path-style-access: true
+
+    # Максимальное время ожидания установки соединения.
+    connection-timeout: 5s
+
+    # Максимальное число соединений.
+    max-connections: ${S3_MAX_CONNECTIONS}
+
+    # Максимальное время ожидания получения соединения из пула.
+    connection-acquisition-timeout: 10s
+
+    # Максимальное время выполнения запроса (со всеми попытками).
+    api-call-timeout: 5m
+
+    # Максимальное время выполнения одной попытки запроса.
+    api-call-attempt-timeout: 1m
+
+    # Максимальное время ожидания передачи данных по открытому каналу, после чего соединение будет закрыто.
+    socket-timeout: 1m
