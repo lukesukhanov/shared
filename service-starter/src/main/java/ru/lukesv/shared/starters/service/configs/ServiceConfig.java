@@ -1,9 +1,9 @@
-package ru.lukesv.shared.starters.web.configs;
+package ru.lukesv.shared.starters.service.configs;
 
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import ru.lukesv.shared.starters.web.controlleradvices.ControllerAdviceComponentScan;
-import ru.lukesv.shared.starters.web.validations.ValidationComponentScan;
+import ru.lukesv.shared.starters.service.controlleradvices.ControllerAdviceComponentScan;
+import ru.lukesv.shared.starters.service.validations.ValidationComponentScan;
 
 /**
  * Конфигурация сервиса.

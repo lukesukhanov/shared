@@ -1,4 +1,4 @@
-package ru.lukesv.shared.starters.web.configs;
+package ru.lukesv.shared.starters.service.configs;
 
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
