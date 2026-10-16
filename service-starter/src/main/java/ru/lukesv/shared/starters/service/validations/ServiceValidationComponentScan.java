@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Класс для сканирования бинов общих сервисных валидаций.
+ * Класс для сканирования бинов сервисных валидаций.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class SharedServiceValidationComponentScan { }
+public final class ServiceValidationComponentScan { }

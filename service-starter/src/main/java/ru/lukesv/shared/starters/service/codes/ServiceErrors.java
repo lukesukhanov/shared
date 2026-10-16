@@ -5,11 +5,11 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Общие сервисные ошибки.
+ * Сервисные ошибки.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-public enum SharedServiceErrors implements ServiceError {
+public enum ServiceErrors implements ServiceError {
     //region Enum constants
     //region 001.0000 Http request
 

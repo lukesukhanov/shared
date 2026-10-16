@@ -3,7 +3,7 @@ package ru.lukesv.shared.starters.service.configs;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import ru.lukesv.shared.starters.service.controlleradvices.ServiceControllerAdviceComponentScan;
-import ru.lukesv.shared.starters.service.validations.ValidationComponentScan;
+import ru.lukesv.shared.starters.service.validations.ServiceValidationComponentScan;
 
 /**
  * Конфигурация сервиса.
@@ -12,7 +12,7 @@ import ru.lukesv.shared.starters.service.validations.ValidationComponentScan;
 @ComponentScan(
     basePackageClasses = {
         ServiceControllerAdviceComponentScan.class,
-        ValidationComponentScan.class
+        ServiceValidationComponentScan.class
     }
 )
 class ServiceConfig { }

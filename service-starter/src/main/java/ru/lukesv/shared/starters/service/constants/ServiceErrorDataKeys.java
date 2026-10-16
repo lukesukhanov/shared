@@ -3,7 +3,7 @@ package ru.lukesv.shared.starters.service.constants;
 /**
  * Ключи для данных общих сервисных ошибок.
  */
-public interface SharedServiceErrorDataKeys {
+public interface ServiceErrorDataKeys {
     //region Constants
 
     /**

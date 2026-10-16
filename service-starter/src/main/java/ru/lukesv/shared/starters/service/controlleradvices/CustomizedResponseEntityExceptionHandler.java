@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
-import ru.lukesv.shared.starters.service.codes.SharedServiceErrors;
-import ru.lukesv.shared.starters.service.constants.SharedServiceErrorDataKeys;
+import ru.lukesv.shared.starters.service.codes.ServiceErrors;
+import ru.lukesv.shared.starters.service.constants.ServiceErrorDataKeys;
 import ru.lukesv.shared.starters.service.dtos.ServiceErrorResponseBodyDTO;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
@@ -46,15 +46,15 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
         HttpStatusCode status,
         WebRequest request
     ) {
-        String errorCode = SharedServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getCode();
-        String errorMessageKey = SharedServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getMessageKey();
+        String errorCode = ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getCode();
+        String errorMessageKey = ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getMessageKey();
         String errorMessage = this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
 
         ServiceErrorResponseBodyDTO responseBody =
             ServiceErrorResponseBodyDTO.of(
                 errorCode,
                 errorMessage,
-                Map.of(SharedServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getParameterName())
+                Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getParameterName())
             );
 
         return handleExceptionInternal(e, responseBody, headers, HttpStatus.BAD_REQUEST, request);
@@ -67,8 +67,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
         HttpStatusCode status,
         WebRequest request
     ) {
-        String errorCode = SharedServiceErrors.INCORRECT_REQUEST_PARAMETERS.getCode();
-        String errorMessageKey = SharedServiceErrors.INCORRECT_REQUEST_PARAMETERS.getMessageKey();
+        String errorCode = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getCode();
+        String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getMessageKey();
         String errorMessage = this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
 
         List<String> incorrectFields =
@@ -82,7 +82,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
             ServiceErrorResponseBodyDTO.of(
                 errorCode,
                 errorMessage,
-                Map.of(SharedServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, StringUtils.join(incorrectFields))
+                Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, StringUtils.join(incorrectFields))
             );
 
         return handleExceptionInternal(e, responseBody, headers, HttpStatus.BAD_REQUEST, request);
@@ -102,15 +102,15 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     @ExceptionHandler(ConstraintViolationException.class)
     ResponseEntity<Object> handleConstraintViolationException(ConstraintViolationException e, WebRequest request) {
 
-        String errorCode = SharedServiceErrors.INCORRECT_REQUEST_FORMAT.getCode();
-        String errorMessageKey = SharedServiceErrors.INCORRECT_REQUEST_FORMAT.getMessageKey();
+        String errorCode = ServiceErrors.INCORRECT_REQUEST_FORMAT.getCode();
+        String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_FORMAT.getMessageKey();
         String errorMessage = this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
 
         ServiceErrorResponseBodyDTO responseBody =
             ServiceErrorResponseBodyDTO.of(
                 errorCode,
                 errorMessage,
-                Map.of(SharedServiceErrorDataKeys.ERROR_MESSAGE, e.getMessage())
+                Map.of(ServiceErrorDataKeys.ERROR_MESSAGE, e.getMessage())
             );
 
         return handleExceptionInternal(e, responseBody, null, HttpStatus.BAD_REQUEST, request);
@@ -127,8 +127,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     @ExceptionHandler(OutdatedDataVersionException.class)
     ResponseEntity<Object> handleOutdatedDataException(OutdatedDataVersionException e, WebRequest request) {
 
-        String errorCode = SharedServiceErrors.OUTDATED_DATA_VERSION.getCode();
-        String errorMessageKey = SharedServiceErrors.OUTDATED_DATA_VERSION.getMessageKey();
+        String errorCode = ServiceErrors.OUTDATED_DATA_VERSION.getCode();
+        String errorMessageKey = ServiceErrors.OUTDATED_DATA_VERSION.getMessageKey();
         String errorMessage = this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
 
         ServiceErrorResponseBodyDTO responseBody = ServiceErrorResponseBodyDTO.of(errorCode, errorMessage);

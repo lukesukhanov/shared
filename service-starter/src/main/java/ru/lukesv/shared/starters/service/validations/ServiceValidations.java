@@ -2,17 +2,17 @@ package ru.lukesv.shared.starters.service.validations;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import ru.lukesv.shared.starters.service.codes.SharedServiceErrors;
-import ru.lukesv.shared.starters.service.constants.SharedServiceErrorDataKeys;
+import ru.lukesv.shared.starters.service.codes.ServiceErrors;
+import ru.lukesv.shared.starters.service.constants.ServiceErrorDataKeys;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 import java.util.Map;
 
 /**
- * Общие сервисные валидации.
+ * Сервисные валидации.
  */
 @Service
-public class SharedServiceValidations {
+public class ServiceValidations {
     //region Request params
 
     /**
@@ -29,7 +29,7 @@ public class SharedServiceValidations {
 
             throw new ServiceException(
                 HttpStatus.BAD_REQUEST.value(),
-                SharedServiceErrors.OUTDATED_DATA_VERSION
+                ServiceErrors.OUTDATED_DATA_VERSION
             );
         }
     }
@@ -48,8 +48,8 @@ public class SharedServiceValidations {
 
             throw new ServiceException(
                 HttpStatus.BAD_REQUEST.value(),
-                SharedServiceErrors.BLANK_STRING_PARAMETER,
-                Map.of(SharedServiceErrorDataKeys.REQUEST_PARAMETER_NAME, paramName)
+                ServiceErrors.BLANK_STRING_PARAMETER,
+                Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, paramName)
             );
         }
     }
