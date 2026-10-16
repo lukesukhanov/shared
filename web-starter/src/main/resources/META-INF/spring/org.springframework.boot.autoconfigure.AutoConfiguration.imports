@@ -1,0 +1,4 @@
+ru.lukesv.shared.starters.web.configs.LocaleResolverConfig
+ru.lukesv.shared.starters.web.configs.MessageSourceConfig
+ru.lukesv.shared.starters.web.configs.RestTemplateConfig
+ru.lukesv.shared.starters.web.configs.ServiceConfig
