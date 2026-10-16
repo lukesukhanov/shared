@@ -1,9 +1,9 @@
-package ru.lukesv.shared.codes.error;
+package ru.lukesv.shared.starters.service.codes;
 
 /**
- * Ошибка бизнес-логики.
+ * Сервисная ошибка.
  */
-public interface BusinessError {
+public interface ServiceError {
     //region Public
 
     /**

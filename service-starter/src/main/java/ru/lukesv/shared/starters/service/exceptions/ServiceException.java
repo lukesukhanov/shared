@@ -1,17 +1,17 @@
-package ru.lukesv.shared.exceptions;
+package ru.lukesv.shared.starters.service.exceptions;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import lombok.Getter;
-import ru.lukesv.shared.codes.error.BusinessError;
+import ru.lukesv.shared.starters.service.codes.ServiceError;
 
 import java.util.Map;
 
 /**
- * Исключение, связанное с бизнес-логикой.
+ * Исключение, связанное с сервисной ошибкой.
  */
 @Getter
-public final class BusinessException extends RuntimeException {
+public final class ServiceException extends RuntimeException {
     //region Fields
 
     /**
@@ -20,10 +20,10 @@ public final class BusinessException extends RuntimeException {
     private final int httpStatus;
 
     /**
-     * Ошибка бизнес-логики.
+     * Сервисная ошибка.
      */
     @Nonnull
-    private final BusinessError businessError;
+    private final ServiceError serviceError;
 
     /**
      * Данные ошибки.
@@ -34,20 +34,20 @@ public final class BusinessException extends RuntimeException {
     //endregion
     //region Constructors
 
-    public BusinessException(int httpStatus, BusinessError businessError) {
+    public ServiceException(int httpStatus, ServiceError serviceError) {
 
-        this(httpStatus, businessError, null);
+        this(httpStatus, serviceError, null);
     }
 
-    public BusinessException(
+    public ServiceException(
         int httpStatus,
-        BusinessError businessError,
+        ServiceError serviceError,
         @Nullable Map<String, Object> errorData
     ) {
-        super(businessError.getMessageKey());
+        super(serviceError.getMessageKey());
 
         this.httpStatus = httpStatus;
-        this.businessError = businessError;
+        this.serviceError = serviceError;
         this.errorData = errorData;
     }
 
