@@ -4,7 +4,6 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.Collection;
-import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -30,21 +29,10 @@ public final class SqlUtils {
      *
      * @return Строка для SQL запроса с полями, которых надо обновить.
      *
-     * @throws IllegalArgumentException Если передано некорректное название поля.
-     * @throws IllegalArgumentException Если среди переданных полей есть null.
      * @throws IllegalArgumentException Если среди переданных полей есть дубликаты.
+     * @throws IllegalArgumentException Если передано некорректное название поля.
      */
     public static String prepareFieldsToUpdate(Collection<String> fieldsToUpdate) {
-
-        if (fieldsToUpdate == null || fieldsToUpdate.isEmpty()) {
-
-            throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
-        }
-
-        if (fieldsToUpdate.stream().anyMatch(Objects::isNull)) {
-
-            throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains null");
-        }
 
         if (Set.copyOf(fieldsToUpdate).size() != fieldsToUpdate.size()) {
 
@@ -54,7 +42,7 @@ public final class SqlUtils {
         StringBuilder fieldsToUpdateString = new StringBuilder();
         for (String fieldToUpdate : fieldsToUpdate) {
 
-            if (fieldToUpdate == null || !ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
+            if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
 
                 throw new IllegalArgumentException(
                     "Field name '%s' is not a valid field name".formatted(fieldToUpdate)

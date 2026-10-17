@@ -2,6 +2,7 @@
 
 apache-commons-text = "1.15.0"
 aws = "2.55.12"
+errorprone-plugin = "5.1.1"
 google-guava = "33.7.2-jre"
 lombok-plugin = "9.8.0"
 nimbus-jose-jwt = "10.10"
@@ -14,6 +15,7 @@ apache-commons-text = { group = "org.apache.commons", name = "commons-text", ver
 aws-apache-client = { group = "software.amazon.awssdk", name = "apache-client" }
 aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws" }
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
+errorprone-plugin = { group = "net.ltgt.errorprone", name = "net.ltgt.errorprone.gradle.plugin", version.ref = "errorprone-plugin" }
 google-guava = { group = "com.google.guava", name = "guava", version.ref = "google-guava" }
 jakarta-annotations = { group = "jakarta.annotation", name = "jakarta.annotation-api" }
 jedis = { group = "redis.clients", name = "jedis" }

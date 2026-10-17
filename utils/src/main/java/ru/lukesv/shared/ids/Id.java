@@ -1,6 +1,5 @@
 package ru.lukesv.shared.ids;
 
-import jakarta.annotation.Nonnull;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -24,7 +23,6 @@ public class Id {
     /**
      * Значение ID.
      */
-    @Nonnull
     @EqualsAndHashCode.Include
     @ToString.Include
     private final UUID value;

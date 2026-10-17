@@ -1,7 +1,15 @@
+import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.api
+import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.publishing
+import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.testImplementation
+import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.testRuntimeOnly
+import net.ltgt.gradle.errorprone.CheckSeverity
+import net.ltgt.gradle.errorprone.errorprone
+
 plugins {
     `java-library`
     `maven-publish`
     id("io.freefair.lombok")
+    id("net.ltgt.errorprone")
 }
 
 java {
@@ -13,6 +21,15 @@ java {
 
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
+    options.errorprone {
+        check("NullAway", CheckSeverity.ERROR)
+        option("NullAway:OnlyNullMarked", "true")
+        option("NullAway:JSpecifyMode", "true")
+    }
+}
+
+tasks.named<JavaCompile>("compileTestJava") {
+    options.errorprone.disable("NullAway")
 }
 
 publishing {
@@ -32,6 +49,9 @@ publishing {
 }
 
 dependencies {
+    api("org.jspecify:jspecify:1.0.1")
+    errorprone("com.google.errorprone:error_prone_core:2.50.0")
+    errorprone("com.uber.nullaway:nullaway:0.14.2")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("org.junit.jupiter:junit-jupiter")

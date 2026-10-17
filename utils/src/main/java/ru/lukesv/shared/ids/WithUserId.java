@@ -9,6 +9,8 @@ public interface WithUserId {
     //region Public
 
     /**
+     * Возвращает ID пользователя.
+     *
      * @return ID пользователя.
      */
     UUID getUserId();

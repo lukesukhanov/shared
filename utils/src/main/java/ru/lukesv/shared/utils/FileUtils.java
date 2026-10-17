@@ -64,16 +64,11 @@ public final class FileUtils {
      * в Windows, и обрезает имя до {@value #MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES} байт UTF-8 с сохранением
      * расширения.
      *
-     * @param rawFileName Сырое имя файла. Может быть {@code null}.
+     * @param rawFileName Сырое имя файла.
      *
      * @return Очищенное непустое имя файла.
      */
     public static String sanitizeFileName(String rawFileName) {
-
-        if (rawFileName == null) {
-
-            return DEFAULT_FILE_NAME;
-        }
 
         String fileName = rawFileName.replace("\0", "");
         fileName = fileName.substring(Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\')) + 1);

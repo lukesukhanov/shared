@@ -13,14 +13,6 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @ToString(onlyExplicitlyIncluded = true)
 public class UserId extends Id {
-    //region Constructors
-
-    private UserId(UUID value) {
-
-        super(value);
-    }
-
-    //endregion
     //region Factories
 
     public static UserId of(UUID value) {
