@@ -37,6 +37,7 @@ public final class HashUtils {
     public static String getSha256Hash(String string) {
 
         Objects.requireNonNull(string, "string");
+
         return getSha256HashCode(string).toString();
     }
 
