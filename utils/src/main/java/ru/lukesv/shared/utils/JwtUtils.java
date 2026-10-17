@@ -25,6 +25,7 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.util.Date;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -66,8 +67,7 @@ public final class JwtUtils {
         }
         catch (MalformedURLException e) {
 
-            LOGGER.error("Failed to parse JWK set URL", e);
-            throw new IllegalArgumentException(e);
+            throw new IllegalArgumentException("Invalid JWK set URL: " + jwkSetUrlAsString,e);
         }
 
         JWKSource<SecurityContext> jwkSource = JWKSourceBuilder.create(jwkSetUrl).build();
@@ -124,10 +124,9 @@ public final class JwtUtils {
      * @return Дата истечения срока действия подписанного JWT.
      *
      * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
-     * @throws IllegalStateException Если в JWT не указан клейм exp.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static Instant getSignedJwtExpiresDateWithoutSignatureVerifying(String signedJwt) {
+    public static Optional<Instant> getSignedJwtExpiresDateWithoutSignatureVerifying(String signedJwt) {
 
         Objects.requireNonNull(signedJwt, "signedJwt");
 
@@ -140,15 +139,14 @@ public final class JwtUtils {
 
             if (expClaimValue == null) {
 
-                throw new IllegalStateException("Claim 'exp' is missing");
+                return Optional.empty();
             }
 
-            return expClaimValue.toInstant();
+            return Optional.of(expClaimValue.toInstant());
         }
         catch (ParseException e) {
 
-            LOGGER.warn("Failed to get claim 'exp' from signed JWT");
-            throw new IllegalStateException(e);
+            throw new IllegalStateException("Failed to get claim 'exp' from signed JWT", e);
         }
     }
 
@@ -163,22 +161,25 @@ public final class JwtUtils {
      * @throws NullPointerException Если в качестве {@code claimName} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static String getSignedJwtStringClaimWithoutSignatureVerifying(String signedJwt, String claimName) {
-
+    public static Optional<String> getSignedJwtStringClaimWithoutSignatureVerifying(
+        String signedJwt,
+        String claimName
+    ) {
         Objects.requireNonNull(signedJwt, "signedJwt");
         Objects.requireNonNull(claimName, "claimName");
 
         try {
 
-            return SignedJWT
-                .parse(signedJwt)
-                .getJWTClaimsSet()
-                .getStringClaim(claimName);
+            return Optional.ofNullable(
+                SignedJWT
+                    .parse(signedJwt)
+                    .getJWTClaimsSet()
+                    .getStringClaim(claimName)
+            );
         }
         catch (ParseException e) {
 
-            LOGGER.warn("Failed to get claim '{}' from signed JWT", claimName);
-            throw new IllegalStateException(e);
+            throw new IllegalStateException("Failed to get claim '%s' from signed JWT".formatted(claimName), e);
         }
     }
 
