@@ -53,6 +53,7 @@ dependencies {
     errorprone("com.google.errorprone:error_prone_core:2.50.0")
     errorprone("com.uber.nullaway:nullaway:0.14.2")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("nl.jqno.equalsverifier:equalsverifier:4.5.2")
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
