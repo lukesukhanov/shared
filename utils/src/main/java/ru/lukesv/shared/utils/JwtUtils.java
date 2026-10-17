@@ -122,7 +122,7 @@ public final class JwtUtils {
      * @return Дата истечения срока действия подписанного JWT.
      *
      * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
-     * @throws IllegalStateException Если не получилось получить клейм из JWT.
+     * @throws IllegalArgumentException Если не получилось получить клейм из JWT.
      */
     public static Optional<Instant> getSignedJwtExpiresDateWithoutSignatureVerification(String signedJwt) {
 
@@ -144,7 +144,7 @@ public final class JwtUtils {
         }
         catch (ParseException e) {
 
-            throw new IllegalStateException("Failed to get claim 'exp' from signed JWT", e);
+            throw new IllegalArgumentException("Failed to get claim 'exp' from signed JWT", e);
         }
     }
 
@@ -157,7 +157,7 @@ public final class JwtUtils {
      * @return Текстовый клейм подписанного JWT.
      *
      * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
-     * @throws IllegalStateException Если не получилось получить клейм из JWT.
+     * @throws IllegalArgumentException Если не получилось получить клейм из JWT.
      */
     public static Optional<String> getSignedJwtStringClaimWithoutSignatureVerification(
         String signedJwt,
@@ -177,7 +177,7 @@ public final class JwtUtils {
         }
         catch (ParseException e) {
 
-            throw new IllegalStateException("Failed to get claim '%s' from signed JWT".formatted(claimName), e);
+            throw new IllegalArgumentException("Failed to get claim '%s' from signed JWT".formatted(claimName), e);
         }
     }
 
