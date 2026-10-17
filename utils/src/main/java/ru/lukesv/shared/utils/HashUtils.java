@@ -37,7 +37,7 @@ public final class HashUtils {
     public static String getSha256Hash(String string) {
 
         Objects.requireNonNull(string, "string");
-        return HashUtils.getSha256HashCode(string).toString();
+        return getSha256HashCode(string).toString();
     }
 
     /**
@@ -53,7 +53,7 @@ public final class HashUtils {
 
         Objects.requireNonNull(string, "string");
 
-        byte[] sha256Hash = HashUtils.getSha256HashCode(string).asBytes();
+        byte[] sha256Hash = getSha256HashCode(string).asBytes();
         return BASE_64_URL_ENCODER_WITHOUT_PADDING.encodeToString(sha256Hash);
     }
 
