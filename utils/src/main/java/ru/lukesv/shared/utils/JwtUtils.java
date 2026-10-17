@@ -154,6 +154,7 @@ public final class JwtUtils {
      * Возвращает текстовый клейм подписанного JWT без проверки подписи.
      *
      * @param signedJwt Подписанный JWT.
+     * @param claimName Название клейма.
      *
      * @return Текстовый клейм подписанного JWT.
      *
