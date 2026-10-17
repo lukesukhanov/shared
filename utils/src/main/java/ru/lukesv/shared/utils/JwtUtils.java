@@ -23,6 +23,7 @@ import java.net.URI;
 import java.net.URL;
 import java.text.ParseException;
 import java.time.Instant;
+import java.util.Date;
 import java.util.Objects;
 import java.util.Set;
 
@@ -123,6 +124,7 @@ public final class JwtUtils {
      * @return Дата истечения срока действия подписанного JWT.
      *
      * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
+     * @throws IllegalStateException Если в JWT не указан клейм exp.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
     public static Instant getSignedJwtExpiresDateWithoutSignatureVerifying(String signedJwt) {
@@ -131,13 +133,19 @@ public final class JwtUtils {
 
         try {
 
-            return SignedJWT
+            Date expClaimValue = SignedJWT
                 .parse(signedJwt)
                 .getJWTClaimsSet()
-                .getExpirationTime()
-                .toInstant();
+                .getExpirationTime();
+
+            if (expClaimValue == null) {
+
+                throw new IllegalStateException("Claim 'exp' is missing");
+            }
+
+            return expClaimValue.toInstant();
         }
-        catch (ParseException | NullPointerException e) {
+        catch (ParseException e) {
 
             LOGGER.warn("Failed to get claim 'exp' from signed JWT");
             throw new IllegalStateException(e);
