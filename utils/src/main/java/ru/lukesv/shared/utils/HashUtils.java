@@ -1,24 +1,24 @@
 package ru.lukesv.shared.utils;
 
+import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.Objects;
 
 /**
  * Вспомогательные методы для работы с хешированием.
  */
-@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class HashUtils {
     //region Constants
 
-    private static final Base64.Encoder BASE_64_ENCODER_WITHOUT_PADDING = Base64.getUrlEncoder().withoutPadding();
+    private static final Base64.Encoder BASE_64_URL_ENCODER_WITHOUT_PADDING = Base64.getUrlEncoder().withoutPadding();
 
     private static final String SHA_256_ALGORITHM = "SHA-256";
 
@@ -26,39 +26,47 @@ public final class HashUtils {
     //region Public static
 
     /**
-     * Получает хеш SHA-256 для указанной строки.
+     * Возвращает хеш SHA-256 для указанной строки в виде hex строки из 64 символов в нижнем регистре.
      *
-     * @return Хеш SHA-256 для указанной строки.
+     * @param string Строка.
+     *
+     * @return Хеш SHA-256 для указанной строки в виде hex строки из 64 символов в нижнем регистре.
+     *
+     * @throws NullPointerException Если в качестве {@code string} передан {@code null}.
      */
-    public static String getSha256(String string) {
+    public static String getSha256Hash(String string) {
 
-        return Hashing
-            .sha256()
-            .hashString(string, StandardCharsets.UTF_8)
-            .toString();
+        Objects.requireNonNull(string, "string");
+        return HashUtils.getSha256HashCode(string).toString();
     }
 
     /**
-     * Получает хеш SHA-256 для указанной строки и кодирует в Base64 без паддинга.
+     * Возвращает SHA-256 хеш указанной строки, закодированный в Base64URL без паддинга.
      *
-     * @return Хеш SHA-256 для указанной строки, закодированный в Base64 без паддинга.
+     * @param string Строка.
+     *
+     * @return SHA-256 хеш указанной строки, закодированный в Base64URL без паддинга.
+     *
+     * @throws NullPointerException Если в качестве {@code string} передан {@code null}.
      */
-    public static String getSha256AndBase64WithoutPadding(String string) {
+    public static String getSha256HashBase64UrlWithoutPadding(String string) {
 
-        byte[] bytes = string.getBytes(StandardCharsets.UTF_8);
-        byte[] digest = HashUtils.getSha256MessageDigest().digest(bytes);
+        Objects.requireNonNull(string, "string");
 
-        return BASE_64_ENCODER_WITHOUT_PADDING.encodeToString(digest);
+        byte[] sha256Hash = HashUtils.getSha256HashCode(string).asBytes();
+        return BASE_64_URL_ENCODER_WITHOUT_PADDING.encodeToString(sha256Hash);
     }
 
     /**
-     * Получает базовый SHA-256 дайджест сообщения.
+     * Создаёт SHA-256 дайджест сообщения.
+     * <p>
+     * Дайджест не является потокобезопасным.
      *
-     * @return Базовый SHA-256 дайджест сообщения.
+     * @return SHA-256 дайджест сообщения.
      *
-     * @throws RuntimeException Если не удалось получить базовый SHA-256 дайджест сообщения.
+     * @throws IllegalStateException Если алгоритм хеширования SHA-256 не поддерживается JVM.
      */
-    public static MessageDigest getSha256MessageDigest() {
+    public static MessageDigest createSha256MessageDigest() {
 
         try {
 
@@ -66,9 +74,23 @@ public final class HashUtils {
         }
         catch (NoSuchAlgorithmException e) {
 
-            LOGGER.error("Failed to get instance of MessageDigest", e);
-            throw new RuntimeException(e);
+            throw new IllegalStateException("SHA-256 is not supported", e);
         }
+    }
+
+    //endregion
+    //region Private static
+
+    /**
+     * Возвращает SHA-256 хеш-код указанной строки.
+     *
+     * @param string Строка.
+     *
+     * @return SHA-256 хеш-код указанной строки.
+     */
+    private static HashCode getSha256HashCode(String string) {
+
+        return Hashing.sha256().hashString(string, StandardCharsets.UTF_8);
     }
 
     //endregion
