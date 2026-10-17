@@ -1,4 +1,4 @@
-package ru.lukesv.shared.starters.optimisticklock.aspects;
+package ru.lukesv.shared.starters.service.aspects;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -9,7 +9,7 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
-import ru.lukesv.shared.starters.optimisticklock.annotations.OptimisticLock;
+import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
 import java.util.Set;
 
@@ -25,7 +25,7 @@ final class OptimisticLockAspect {
     /**
      * Перехватывает public int методы, помеченные аннотацией {@link OptimisticLock}.
      */
-    @Pointcut("@annotation(ru.lukesv.shared.starters.optimisticklock.annotations.OptimisticLock)")
+    @Pointcut("@annotation(ru.lukesv.shared.starters.service.annotations.OptimisticLock)")
     private void optimisticLockAnnotatedMethodPointcut() {}
 
     //endregion

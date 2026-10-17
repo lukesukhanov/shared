@@ -1,4 +1,4 @@
-package ru.lukesv.shared.starters.optimisticklock.annotations;
+package ru.lukesv.shared.starters.service.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
