@@ -15,7 +15,6 @@ import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import com.nimbusds.jwt.proc.JWTProcessor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import ru.lukesv.shared.constants.JwtClaims;
 
 import java.net.MalformedURLException;
@@ -31,7 +30,6 @@ import java.util.Set;
 /**
  * Вспомогательные методы для работы с JWT.
  */
-@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JwtUtils {
     //region Public static
@@ -67,7 +65,7 @@ public final class JwtUtils {
         }
         catch (MalformedURLException e) {
 
-            throw new IllegalArgumentException("Invalid JWK set URL: " + jwkSetUrlAsString,e);
+            throw new IllegalArgumentException("Invalid JWK set URL: " + jwkSetUrlAsString, e);
         }
 
         JWKSource<SecurityContext> jwkSource = JWKSourceBuilder.create(jwkSetUrl).build();
