@@ -30,7 +30,7 @@ public final class FileUtils {
      */
     private static final Pattern FILE_NAMES_RESERVED_IN_WINDOWS_PATTERN =
         Pattern.compile(
-            "^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])( *\\..*)?$",
+            "^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])( *\\..*)?$",
             Pattern.CASE_INSENSITIVE
         );
 
@@ -38,7 +38,12 @@ public final class FileUtils {
      * Шаблон символов, недопустимых в имени файла.
      */
     private static final Pattern DISALLOWED_FILE_NAME_CHARS_PATTERN =
-        Pattern.compile("[<>:\"/\\\\|?*\\p{Cntrl}]+|^[. ]+|[. ]+$");
+        Pattern.compile("[<>:\"/\\\\|?*\\p{Cc}\\p{Cf}\\p{Cs}]+|^[. ]+");
+
+    /**
+     * Шаблон последовательности точек и пробелов в конце строки.
+     */
+    private static final Pattern TRAILING_DOTS_AND_SPACES_PATTERN = Pattern.compile("[. ]+$");
 
     /**
      * Максимальная допустимая длина имени файла в байтах UTF-8.
@@ -59,11 +64,11 @@ public final class FileUtils {
      *
      * <ul>
      *     <li>Отбрасывает путь (разделители {@code /} и {@code \} учитываются независимо от ОС).</li>
-     *     <li>Заменяет недопустимые символы на {@code _}.</li>
-     *     <li>Убирает точки и пробелы в начале и в конце имени.</li>
+     *     <li>Заменяет последовательности недопустимых символов на {@code _}.</li>
+     *     <li>Заменяет последовательности точек и пробелов в начале имени на {@code _}.</li>
+     *     <li>Убирает точки и пробелы в конце имени.</li>
      *     <li>Экранирует имена, зарезервированные в Windows.</li>
      *     <li>Обрезает имя до максимально допустимой длины с сохранением расширения.</li>
-     *     <li></li>
      * </ul>
      *
      * @param rawFileName Сырое имя файла.
@@ -76,11 +81,7 @@ public final class FileUtils {
 
         Objects.requireNonNull(rawFileName, "rawFileName");
 
-        String fileName =
-            Normalizer
-                .normalize(rawFileName, Normalizer.Form.NFC)
-                .replace("\0", "");
-
+        String fileName = Normalizer.normalize(rawFileName, Normalizer.Form.NFC);
         fileName = fileName.substring(
             Math.max(
                 fileName.lastIndexOf('/'),
@@ -89,6 +90,7 @@ public final class FileUtils {
         );
 
         fileName = DISALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
+        fileName = TRAILING_DOTS_AND_SPACES_PATTERN.matcher(fileName).replaceAll("");
 
         if (FILE_NAMES_RESERVED_IN_WINDOWS_PATTERN.matcher(fileName).matches()) {
 
@@ -97,6 +99,7 @@ public final class FileUtils {
 
         fileName = truncateFileName(fileName);
         fileName = DISALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
+        fileName = TRAILING_DOTS_AND_SPACES_PATTERN.matcher(fileName).replaceAll("");
 
         return fileName.isEmpty() ? DEFAULT_FILE_NAME : fileName;
     }
