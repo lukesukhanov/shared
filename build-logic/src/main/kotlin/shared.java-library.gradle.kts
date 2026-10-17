@@ -1,7 +1,3 @@
-import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.api
-import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.publishing
-import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.testImplementation
-import gradle.kotlin.dsl.accessors._5473abad04cb822e50f3ad3be6f952b4.testRuntimeOnly
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 
@@ -30,6 +26,10 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.named<JavaCompile>("compileTestJava") {
     options.errorprone.disable("NullAway")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 publishing {

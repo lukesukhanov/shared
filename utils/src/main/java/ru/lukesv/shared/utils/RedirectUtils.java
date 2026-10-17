@@ -23,25 +23,6 @@ public final class RedirectUtils {
      */
     private static final Set<String> ALLOWED_REDIRECT_URI_SCHEMES = Set.of("https");
 
-    /**
-     * Шаблон HTML для редиректа пользователя.
-     */
-    private static final String HTML_FOR_REDIRECT_TEMPLATE = """
-        <!DOCTYPE HTML>
-        <html lang="ru" dir="ltr">
-            <head>
-                <title>Перенаправление</title>
-                <base href="/" />
-                <meta charset="utf-8" />
-                <meta name="robots" content="noindex, nofollow" />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <meta http-equiv="refresh" content="0; url=%s">
-            </head>
-            <body>
-                Если перенаправление не произошло, перейдите по <a href="%s">ссылке</a>.
-            </body>
-        </html>""";
-
     //endregion
     //region Public static
 
@@ -59,7 +40,22 @@ public final class RedirectUtils {
         RedirectUtils.requireAllowedRedirectUri(redirectUri);
         String escapedRedirectUri = StringEscapeUtils.escapeHtml4(redirectUri);
 
-        return HTML_FOR_REDIRECT_TEMPLATE.formatted(escapedRedirectUri, escapedRedirectUri);
+        return """
+            <!DOCTYPE HTML>
+            <html lang="ru" dir="ltr">
+                <head>
+                    <title>Перенаправление</title>
+                    <base href="/" />
+                    <meta charset="utf-8" />
+                    <meta name="robots" content="noindex, nofollow" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1" />
+                    <meta http-equiv="refresh" content="0; url=%s">
+                </head>
+                <body>
+                    Если перенаправление не произошло, перейдите по <a href="%s">ссылке</a>.
+                </body>
+            </html>"""
+            .formatted(escapedRedirectUri, escapedRedirectUri);
     }
 
     //endregion
