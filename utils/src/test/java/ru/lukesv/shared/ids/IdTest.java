@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class IdTest {
 
     @Test
-    @DisplayName("Методы equals(Object) и hashCode() соблюдают контракт")
+    @DisplayName("equals(Object) и hashCode() соблюдают контракт")
     void equalsAndHashCode_contractFulfilled() {
 
         EqualsVerifier
