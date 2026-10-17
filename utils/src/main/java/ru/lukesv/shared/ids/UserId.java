@@ -12,7 +12,7 @@ import java.util.UUID;
 @SuperBuilder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @ToString(onlyExplicitlyIncluded = true)
-public class UserId extends Id {
+public final class UserId extends Id {
     //region Factories
 
     public static UserId of(UUID value) {
