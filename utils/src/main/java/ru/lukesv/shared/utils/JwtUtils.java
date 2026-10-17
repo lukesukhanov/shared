@@ -95,7 +95,7 @@ public final class JwtUtils {
      * @return Набор клеймов подписанного JWT.
      *
      * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
-     * @throws InvalidJwtException В случае некорректного формата JWT.
+     * @throws InvalidJwtException Если JWT не прошёл проверку (формат, подпись или клеймы).
      * @throws JOSEException В случае неудачной попытки проверить JWT.
      */
     public static JWTClaimsSet validateSignedJwt(String signedJwt, JWTProcessor<SecurityContext> processor)
