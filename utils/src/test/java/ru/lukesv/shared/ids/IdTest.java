@@ -1,18 +1,14 @@
 package ru.lukesv.shared.ids;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Тесты для класса {@link Id}.
- */
 class IdTest {
 
-    /**
-     * Проверяет корректность методов {@link Id#equals(Object)} и {@link Id#hashCode()}.
-     */
     @Test
-    void equalsAndHasCodeContract() {
+    @DisplayName("Методы equals(Object) и hashCode() соблюдают контракт")
+    void equalsAndHashCode_contractFulfilled() {
 
         EqualsVerifier
             .forClass(Id.class)
