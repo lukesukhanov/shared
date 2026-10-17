@@ -124,7 +124,7 @@ public final class JwtUtils {
      * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static Optional<Instant> getSignedJwtExpiresDateWithoutSignatureVerifying(String signedJwt) {
+    public static Optional<Instant> getSignedJwtExpiresDateWithoutSignatureVerification(String signedJwt) {
 
         Objects.requireNonNull(signedJwt, "signedJwt");
 
@@ -160,7 +160,7 @@ public final class JwtUtils {
      * @throws NullPointerException Если в качестве {@code claimName} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static Optional<String> getSignedJwtStringClaimWithoutSignatureVerifying(
+    public static Optional<String> getSignedJwtStringClaimWithoutSignatureVerification(
         String signedJwt,
         String claimName
     ) {
