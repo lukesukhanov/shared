@@ -16,6 +16,7 @@ import com.nimbusds.jwt.proc.JWTProcessor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import ru.lukesv.shared.constants.JwtClaims;
+import ru.lukesv.shared.exceptions.InvalidJwtException;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -94,9 +95,11 @@ public final class JwtUtils {
      * @return Набор клеймов подписанного JWT.
      *
      * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
-     * @throws IllegalStateException В случае некорректного подписанного JWT.
+     * @throws InvalidJwtException В случае некорректного формата JWT.
+     * @throws JOSEException В случае неудачной попытки проверить JWT.
      */
-    public static JWTClaimsSet validateSignedJwt(String signedJwt, JWTProcessor<SecurityContext> processor) {
+    public static JWTClaimsSet validateSignedJwt(String signedJwt, JWTProcessor<SecurityContext> processor)
+        throws InvalidJwtException, JOSEException {
 
         Objects.requireNonNull(signedJwt, "signedJwt");
         Objects.requireNonNull(processor, "processor");
@@ -105,9 +108,9 @@ public final class JwtUtils {
 
             return processor.process(signedJwt, null);
         }
-        catch (ParseException | BadJOSEException | JOSEException e) {
+        catch (ParseException | BadJOSEException e) {
 
-            throw new IllegalStateException(e);
+            throw new InvalidJwtException(e);
         }
     }
 
