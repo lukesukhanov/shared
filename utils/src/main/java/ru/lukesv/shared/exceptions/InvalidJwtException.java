@@ -6,7 +6,7 @@ package ru.lukesv.shared.exceptions;
 public final class InvalidJwtException extends Exception {
     //region Constructors
 
-    public InvalidJwtException(Exception cause) {
+    public InvalidJwtException(Throwable cause) {
 
         super(cause);
     }
