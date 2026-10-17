@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 class HashUtilsTest {
+    //region Tests
 
     @ParameterizedTest
     @CsvSource(
@@ -79,4 +80,6 @@ class HashUtilsTest {
         assertThat(HashUtils.createSha256MessageDigest())
             .isNotSameAs(HashUtils.createSha256MessageDigest());
     }
+
+    //endregion
 }
