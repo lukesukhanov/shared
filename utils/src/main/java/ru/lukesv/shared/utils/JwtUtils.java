@@ -116,7 +116,7 @@ public final class JwtUtils {
     }
 
     /**
-     * Получает дату истечения срока действия подписанного JWT.
+     * Возвращает дату истечения срока действия подписанного JWT без проверки подписи.
      *
      * @param signedJwt Подписанный JWT.
      *
@@ -125,7 +125,7 @@ public final class JwtUtils {
      * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static Instant getSignedJwtExpiresDate(String signedJwt) {
+    public static Instant getSignedJwtExpiresDateWithoutSignatureVerifying(String signedJwt) {
 
         Objects.requireNonNull(signedJwt, "signedJwt");
 
@@ -145,7 +145,7 @@ public final class JwtUtils {
     }
 
     /**
-     * Получает текстовый клейм подписанного JWT.
+     * Возвращает текстовый клейм подписанного JWT без проверки подписи.
      *
      * @param signedJwt Подписанный JWT.
      *
@@ -155,7 +155,7 @@ public final class JwtUtils {
      * @throws NullPointerException Если в качестве {@code claimName} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
-    public static String getSignedJwtStringClaim(String signedJwt, String claimName) {
+    public static String getSignedJwtStringClaimWithoutSignatureVerifying(String signedJwt, String claimName) {
 
         Objects.requireNonNull(signedJwt, "signedJwt");
         Objects.requireNonNull(claimName, "claimName");
