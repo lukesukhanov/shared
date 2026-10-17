@@ -18,8 +18,14 @@ import java.util.Objects;
 public final class HashUtils {
     //region Constants
 
+    /**
+     * Base64URL кодировщик, кодирующий без паддинга.
+     */
     private static final Base64.Encoder BASE_64_URL_ENCODER_WITHOUT_PADDING = Base64.getUrlEncoder().withoutPadding();
 
+    /**
+     * Алгоритм хеширования SHA-256.
+     */
     private static final String SHA_256_ALGORITHM = "SHA-256";
 
     //endregion
