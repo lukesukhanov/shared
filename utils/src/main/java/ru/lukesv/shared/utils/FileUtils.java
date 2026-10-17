@@ -30,7 +30,7 @@ public final class FileUtils {
      */
     private static final Pattern FILE_NAMES_RESERVED_IN_WINDOWS_PATTERN =
         Pattern.compile(
-            "^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])( *\\..*)?$",
+            "^(CON|CONIN\\$|CONOUT\\$|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])( *\\..*)?$",
             Pattern.CASE_INSENSITIVE
         );
 
@@ -98,7 +98,6 @@ public final class FileUtils {
         }
 
         fileName = truncateFileName(fileName);
-        fileName = DISALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
         fileName = TRAILING_DOTS_AND_SPACES_PATTERN.matcher(fileName).replaceAll("");
 
         return fileName.isEmpty() ? DEFAULT_FILE_NAME : fileName;
@@ -164,6 +163,8 @@ public final class FileUtils {
 
     /**
      * Возвращает длину строки в байтах UTF-8.
+     *
+     * @param string Строка.
      *
      * @return Длина строки в байтах UTF-8.
      */
