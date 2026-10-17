@@ -43,9 +43,7 @@ public final class JwtUtils {
      *
      * @return Процессор для работы с подписанным JWT.
      *
-     * @throws NullPointerException Если в качестве {@code jwkSetUrlAsString} передан {@code null}.
-     * @throws NullPointerException Если в качестве {@code expectedIssuer} передан {@code null}.
-     * @throws NullPointerException Если в качестве {@code expectedAudience} передан {@code null}.
+     * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
      * @throws IllegalArgumentException Если передан некорректный эндпойнт с набором публичных ключей для проверки
      * подписи токенов.
      */
@@ -95,8 +93,7 @@ public final class JwtUtils {
      *
      * @return Набор клеймов подписанного JWT.
      *
-     * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
-     * @throws NullPointerException Если в качестве {@code processor} передан {@code null}.
+     * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
      * @throws IllegalStateException В случае некорректного подписанного JWT.
      */
     public static JWTClaimsSet validateSignedJwt(String signedJwt, JWTProcessor<SecurityContext> processor) {
@@ -156,8 +153,7 @@ public final class JwtUtils {
      *
      * @return Текстовый клейм подписанного JWT.
      *
-     * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
-     * @throws NullPointerException Если в качестве {@code claimName} передан {@code null}.
+     * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
     public static Optional<String> getSignedJwtStringClaimWithoutSignatureVerification(
