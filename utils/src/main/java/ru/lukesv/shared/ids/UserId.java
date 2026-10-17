@@ -1,6 +1,7 @@
 package ru.lukesv.shared.ids;
 
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 import java.util.UUID;
@@ -10,6 +11,7 @@ import java.util.UUID;
  */
 @SuperBuilder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
+@ToString(onlyExplicitlyIncluded = true)
 public class UserId extends Id {
     //region Constructors
 
