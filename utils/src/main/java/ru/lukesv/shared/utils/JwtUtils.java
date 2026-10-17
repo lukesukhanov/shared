@@ -43,6 +43,9 @@ public final class JwtUtils {
      *
      * @return Процессор для работы с подписанным JWT.
      *
+     * @throws NullPointerException Если в качестве {@code jwkSetUrlAsString} передан {@code null}.
+     * @throws NullPointerException Если в качестве {@code expectedIssuer} передан {@code null}.
+     * @throws NullPointerException Если в качестве {@code expectedAudience} передан {@code null}.
      * @throws IllegalArgumentException Если передан некорректный эндпойнт с набором публичных ключей для проверки
      * подписи токенов.
      */
@@ -51,6 +54,8 @@ public final class JwtUtils {
         String expectedIssuer,
         String expectedAudience
     ) {
+        Objects.requireNonNull(jwkSetUrlAsString, "jwkSetUrlAsString");
+        Objects.requireNonNull(expectedIssuer, "expectedIssuer");
         Objects.requireNonNull(expectedAudience, "expectedAudience");
 
         URL jwkSetUrl;
@@ -91,9 +96,14 @@ public final class JwtUtils {
      *
      * @return Набор клеймов подписанного JWT.
      *
+     * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
+     * @throws NullPointerException Если в качестве {@code processor} передан {@code null}.
      * @throws IllegalStateException В случае некорректного подписанного JWT.
      */
     public static JWTClaimsSet validateSignedJwt(String signedJwt, JWTProcessor<SecurityContext> processor) {
+
+        Objects.requireNonNull(signedJwt, "signedJwt");
+        Objects.requireNonNull(processor, "processor");
 
         try {
 
@@ -112,9 +122,12 @@ public final class JwtUtils {
      *
      * @return Дата истечения срока действия подписанного JWT.
      *
+     * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
     public static Instant getSignedJwtExpiresDate(String signedJwt) {
+
+        Objects.requireNonNull(signedJwt, "signedJwt");
 
         try {
 
@@ -138,9 +151,14 @@ public final class JwtUtils {
      *
      * @return Текстовый клейм подписанного JWT.
      *
+     * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
+     * @throws NullPointerException Если в качестве {@code claimName} передан {@code null}.
      * @throws IllegalStateException Если не получилось получить клейм из JWT.
      */
     public static String getSignedJwtStringClaim(String signedJwt, String claimName) {
+
+        Objects.requireNonNull(signedJwt, "signedJwt");
+        Objects.requireNonNull(claimName, "claimName");
 
         try {
 
