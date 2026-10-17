@@ -4,6 +4,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -28,19 +30,15 @@ public final class FileUtils {
      */
     private static final Pattern FILE_NAMES_RESERVED_IN_WINDOWS_PATTERN =
         Pattern.compile(
-            "^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\\..*)?$",
+            "^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])( *\\..*)?$",
             Pattern.CASE_INSENSITIVE
         );
 
     /**
      * Шаблон символов, недопустимых в имени файла.
      */
-    private static final Pattern NOT_ALLOWED_FILE_NAME_CHARS_PATTERN = Pattern.compile("[^a-zA-Z0-9а-яА-ЯёЁ._\\- ]");
-
-    /**
-     * Шаблон точек и пробелов в начале и в конце имени файла.
-     */
-    private static final Pattern LEADING_AND_TRAILING_DOTS_AND_SPACES_PATTERN = Pattern.compile("^[. ]+|[. ]+$");
+    private static final Pattern DISALLOWED_FILE_NAME_CHARS_PATTERN =
+        Pattern.compile("[<>:\"/\\\\|?*\\p{Cntrl}]+|^[. ]+|[. ]+$");
 
     /**
      * Максимальная допустимая длина имени файла в байтах UTF-8.
@@ -58,30 +56,47 @@ public final class FileUtils {
 
     /**
      * Очищает имя файла.
-     * <p>
-     * Отбрасывает путь (разделители {@code /} и {@code \} учитываются независимо от ОС), заменяет недопустимые
-     * символы на {@code _}, убирает точки и пробелы в начале и в конце имени, экранирует имена, зарезервированные
-     * в Windows, и обрезает имя до {@value #MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES} байт UTF-8 с сохранением
-     * расширения.
+     *
+     * <ul>
+     *     <li>Отбрасывает путь (разделители {@code /} и {@code \} учитываются независимо от ОС).</li>
+     *     <li>Заменяет недопустимые символы на {@code _}.</li>
+     *     <li>Убирает точки и пробелы в начале и в конце имени.</li>
+     *     <li>Экранирует имена, зарезервированные в Windows.</li>
+     *     <li>Обрезает имя до максимально допустимой длины с сохранением расширения.</li>
+     *     <li></li>
+     * </ul>
      *
      * @param rawFileName Сырое имя файла.
      *
-     * @return Очищенное непустое имя файла.
+     * @return Очищенное имя файла.
+     *
+     * @throws NullPointerException Если в качестве {@code rawFileName} передан {@code null}.
      */
     public static String sanitizeFileName(String rawFileName) {
 
-        String fileName = rawFileName.replace("\0", "");
-        fileName = fileName.substring(Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\')) + 1);
-        fileName = NOT_ALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
-        fileName = LEADING_AND_TRAILING_DOTS_AND_SPACES_PATTERN.matcher(fileName).replaceAll("");
+        Objects.requireNonNull(rawFileName, "rawFileName");
+
+        String fileName =
+            Normalizer
+                .normalize(rawFileName, Normalizer.Form.NFC)
+                .replace("\0", "");
+
+        fileName = fileName.substring(
+            Math.max(
+                fileName.lastIndexOf('/'),
+                fileName.lastIndexOf('\\')
+            ) + 1
+        );
+
+        fileName = DISALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
 
         if (FILE_NAMES_RESERVED_IN_WINDOWS_PATTERN.matcher(fileName).matches()) {
 
             fileName = "_" + fileName;
         }
 
-        fileName = FileUtils.truncateFileName(fileName);
-        fileName = LEADING_AND_TRAILING_DOTS_AND_SPACES_PATTERN.matcher(fileName).replaceAll("");
+        fileName = truncateFileName(fileName);
+        fileName = DISALLOWED_FILE_NAME_CHARS_PATTERN.matcher(fileName).replaceAll("_");
 
         return fileName.isEmpty() ? DEFAULT_FILE_NAME : fileName;
     }
@@ -98,22 +113,22 @@ public final class FileUtils {
      */
     private static String truncateFileName(String fileName) {
 
-        if (FileUtils.getUtf8Length(fileName) <= MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES) {
+        if (getUtf8Length(fileName) <= MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES) {
 
             return fileName;
         }
 
         int extensionIndex = fileName.lastIndexOf('.');
-        String extension = extensionIndex > 0 ? fileName.substring(extensionIndex) : "";
-        if (FileUtils.getUtf8Length(extension) > MAX_PRESERVED_EXTENSION_LENGTH_IN_BYTES) {
+        String extension = extensionIndex >= 0 ? fileName.substring(extensionIndex) : "";
+        if (getUtf8Length(extension) > MAX_PRESERVED_EXTENSION_LENGTH_IN_BYTES) {
 
             extension = "";
         }
 
         String baseName = fileName.substring(0, fileName.length() - extension.length());
-        int maxBaseNameLength = MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES - FileUtils.getUtf8Length(extension);
+        int maxBaseNameLength = MAX_ALLOWED_FILE_NAME_LENGTH_IN_BYTES - getUtf8Length(extension);
 
-        return FileUtils.truncateToUtf8Length(baseName, maxBaseNameLength) + extension;
+        return truncateToUtf8Length(baseName, maxBaseNameLength) + extension;
     }
 
     /**
@@ -131,7 +146,7 @@ public final class FileUtils {
         while (end < string.length()) {
 
             int codePoint = string.codePointAt(end);
-            int codePointLength = FileUtils.getUtf8Length(Character.toString(codePoint));
+            int codePointLength = codePoint < 0x80 ? 1 : codePoint < 0x800 ? 2 : codePoint < 0x10000 ? 3 : 4;
             if (length + codePointLength > maxLength) {
 
                 break;
@@ -145,6 +160,8 @@ public final class FileUtils {
     }
 
     /**
+     * Возвращает длину строки в байтах UTF-8.
+     *
      * @return Длина строки в байтах UTF-8.
      */
     private static int getUtf8Length(String string) {
