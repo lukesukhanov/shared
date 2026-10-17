@@ -21,5 +21,10 @@ public interface JwtClaims {
      */
     String SID = "sid";
 
+    /**
+     * Хозяин токена.
+     */
+    String SUB = "sub";
+
     //endregion
 }
