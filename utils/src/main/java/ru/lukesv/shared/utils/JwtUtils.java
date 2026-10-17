@@ -80,7 +80,7 @@ public final class JwtUtils {
                 .issuer(expectedIssuer)
                 .build();
 
-        Set<String> requiredClaims = Set.of(JwtClaims.EXP);
+        Set<String> requiredClaims = Set.of(JwtClaims.SUB, JwtClaims.EXP);
 
         processor.setJWTClaimsSetVerifier(
             new DefaultJWTClaimsVerifier<>(Set.of(expectedAudience), exactMatchClaims, requiredClaims, null)
