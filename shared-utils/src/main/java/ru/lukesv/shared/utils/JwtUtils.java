@@ -35,7 +35,7 @@ public final class JwtUtils {
   /**
    * Создаёт процессор для работы с подписанным JWT.
    *
-   * @param jwkSetUrlAsString Эндпойнт с набором публичных ключей для проверки подписи токенов.
+   * @param jwkSetUrlString Эндпойнт с набором публичных ключей для проверки подписи токенов.
    * @param expectedIssuer Ожидаемый издатель токенов.
    * @param expectedAudience Ожидаемая аудитория, для которой выпускаются токены.
    * @return Процессор для работы с подписанным JWT.
@@ -74,7 +74,7 @@ public final class JwtUtils {
    * @return Набор клеймов подписанного JWT.
    * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
    * @throws InvalidJwtException Если JWT не прошёл проверку (формат, подпись или клеймы).
-   * @throws JOSEException В случае неудачной попытки проверить JWT.
+   * @throws JOSEException В случае недоступности набора ключей или ошибки криптографии.
    */
   public static JWTClaimsSet validateSignedJwt(
       String signedJwt, JWTProcessor<SecurityContext> processor)
