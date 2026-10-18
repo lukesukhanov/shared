@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class FileUtilsTest {
-    //region Constants
+    //region Sources
 
     private static Stream<String> validFileNames() {
 
