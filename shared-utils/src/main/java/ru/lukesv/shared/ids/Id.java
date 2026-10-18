@@ -14,7 +14,7 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
-public class Id {
+public abstract class Id {
   // region Fields
 
   /** Значение ID. */
