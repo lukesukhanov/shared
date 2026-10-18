@@ -52,7 +52,8 @@ public final class JwtUtils {
     try {
       jwkSetUrl = URI.create(jwkSetUrlAsString).toURL();
     } catch (MalformedURLException e) {
-      throw new IllegalArgumentException("Invalid JWK set URL: " + jwkSetUrlAsString, e);
+      throw new IllegalArgumentException(
+          "JWK set URL '%s' is invalid".formatted(jwkSetUrlAsString), e);
     }
     JWKSource<SecurityContext> jwkSource = JWKSourceBuilder.create(jwkSetUrl).build();
     ConfigurableJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
