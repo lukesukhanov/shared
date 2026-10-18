@@ -2,11 +2,14 @@
 
 apache-commons-text = "1.15.0"
 aws = "2.55.12"
+equalsverifier = "4.5.2"
+errorprone-core = "2.50.0"
 errorprone-plugin = "5.1.1"
 google-guava = "33.7.2-jre"
 google-java-format = "1.36.1"
 lombok-plugin = "9.8.0"
 nimbus-jose-jwt = "10.10"
+nullaway = "0.14.2"
 spotless-plugin = "8.10.4"
 spring-boot = "4.1.1"
 
@@ -14,19 +17,27 @@ spring-boot = "4.1.1"
 
 apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3" }
 apache-commons-text = { group = "org.apache.commons", name = "commons-text", version.ref = "apache-commons-text" }
+assertj-core = { group = "org.assertj", name = "assertj-core" }
 aws-apache-client = { group = "software.amazon.awssdk", name = "apache-client" }
 aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws" }
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
+equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", version.ref = "equalsverifier" }
+errorprone-core = { group = "com.google.errorprone", name = "error_prone_core", version.ref = "errorprone-core" }
 errorprone-plugin = { group = "net.ltgt.errorprone", name = "net.ltgt.errorprone.gradle.plugin", version.ref = "errorprone-plugin" }
 google-guava = { group = "com.google.guava", name = "guava", version.ref = "google-guava" }
 jakarta-annotations = { group = "jakarta.annotation", name = "jakarta.annotation-api" }
 jedis = { group = "redis.clients", name = "jedis" }
+jspecify = { group = "org.jspecify", name = "jspecify" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "lombok-plugin" }
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
+nullaway = { group = "com.uber.nullaway", name = "nullaway", version.ref = "nullaway" }
 postgres = { group = "org.postgresql", name = "postgresql" }
 slf4j-api = { group = "org.slf4j", name = "slf4j-api" }
 spotless-plugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless-plugin" }
 spring-boot-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-starter = { group = "org.springframework.boot", name = "spring-boot-starter" }
 spring-boot-starter-aspectj = { group = "org.springframework.boot", name = "spring-boot-starter-aspectj" }
 spring-boot-starter-jdbc = { group = "org.springframework.boot", name = "spring-boot-starter-jdbc" }
 spring-boot-starter-liquibase = { group = "org.springframework.boot", name = "spring-boot-starter-liquibase" }

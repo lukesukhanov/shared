@@ -65,12 +65,11 @@ spotless {
 
 dependencies {
     api(platform(libs.findLibrary("spring-boot-dependencies").get()))
-    api("org.jspecify:jspecify:1.0.1")
-    errorprone("com.google.errorprone:error_prone_core:2.50.0")
-    errorprone("com.uber.nullaway:nullaway:0.14.2")
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("nl.jqno.equalsverifier:equalsverifier:4.5.2")
-    testImplementation("org.assertj:assertj-core:3.27.7")
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    api(libs.findLibrary("jspecify").get())
+    errorprone(libs.findLibrary("errorprone-core").get())
+    errorprone(libs.findLibrary("nullaway").get())
+    testImplementation(libs.findLibrary("equalsverifier").get())
+    testImplementation(libs.findLibrary("assertj-core").get())
+    testImplementation(libs.findLibrary("junit-jupiter").get())
+    testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }
