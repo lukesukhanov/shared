@@ -45,7 +45,7 @@ public final class JwtUtils {
    */
   public static ConfigurableJWTProcessor<SecurityContext> createSignedJwtProcessor(
       String jwkSetUrlString, String expectedIssuer, String expectedAudience) {
-    Objects.requireNonNull(jwkSetUrlString, "jwkSetUrlAsString");
+    Objects.requireNonNull(jwkSetUrlString, "jwkSetUrlString");
     Objects.requireNonNull(expectedIssuer, "expectedIssuer");
     Objects.requireNonNull(expectedAudience, "expectedAudience");
     URL jwkSetUrl;
