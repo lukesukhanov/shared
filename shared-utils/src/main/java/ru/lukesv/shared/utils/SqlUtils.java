@@ -144,8 +144,7 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
-  public static String prepareFieldsToUpdate(
-      @Nullable Collection<@Nullable String> fieldsToUpdate) {
+  public static String prepareFieldsToUpdate(@Nullable Collection<String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
     if (fieldsToUpdate.isEmpty()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
