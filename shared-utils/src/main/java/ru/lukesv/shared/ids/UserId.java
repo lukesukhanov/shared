@@ -15,12 +15,12 @@ public final class UserId extends Id {
 
   public static UserId of(WithUserId modelWithUserId) {
     Objects.requireNonNull(modelWithUserId, "modelWithUserId");
-    return UserId.of(modelWithUserId.getUserId());
+    return of(modelWithUserId.getUserId());
   }
 
   public static UserId of(UUID value) {
     Objects.requireNonNull(value, "value");
-    return UserId.builder().value(value).build();
+    return builder().value(value).build();
   }
 
   // endregion
