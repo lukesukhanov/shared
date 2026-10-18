@@ -9,6 +9,7 @@ import java.util.Base64;
 import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /** Вспомогательные методы для работы с хешированием. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,7 +33,7 @@ public final class HashUtils {
    * @return Хеш SHA-256 для указанной строки в виде hex строки из 64 символов в нижнем регистре.
    * @throws NullPointerException Если в качестве {@code string} передан {@code null}.
    */
-  public static String getSha256Hash(String string) {
+  public static String getSha256Hash(@Nullable String string) {
     Objects.requireNonNull(string, "string");
     return getSha256HashCode(string).toString();
   }
@@ -44,7 +45,7 @@ public final class HashUtils {
    * @return SHA-256 хеш указанной строки, закодированный в Base64URL без паддинга.
    * @throws NullPointerException Если в качестве {@code string} передан {@code null}.
    */
-  public static String getSha256HashBase64UrlWithoutPadding(String string) {
+  public static String getSha256HashBase64UrlWithoutPadding(@Nullable String string) {
     Objects.requireNonNull(string, "string");
     byte[] sha256Hash = getSha256HashCode(string).asBytes();
     return BASE_64_URL_ENCODER_WITHOUT_PADDING.encodeToString(sha256Hash);

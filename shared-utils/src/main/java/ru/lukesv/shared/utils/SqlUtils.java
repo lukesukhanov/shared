@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 /** Вспомогательные методы для работы с SQL запросами. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,7 +34,7 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
-  public static String prepareFieldsToUpdate(Collection<String> fieldsToUpdate) {
+  public static String prepareFieldsToUpdate(@Nullable Collection<String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
     if (fieldsToUpdate.isEmpty()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
