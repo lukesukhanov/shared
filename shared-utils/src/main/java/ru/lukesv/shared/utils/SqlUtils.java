@@ -20,7 +20,7 @@ public final class SqlUtils {
 
   /**
    * Множество ключевых слов postgres в нижнем регистре, которые нельзя использовать как название
-   * столбца без кавычек.
+   * поля без кавычек.
    */
   private static final Set<String> RESERVED_KEYWORDS =
       Set.of(
