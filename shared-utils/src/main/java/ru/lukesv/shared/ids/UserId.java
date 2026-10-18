@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 /** ID пользователя. */
 @SuperBuilder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
-@ToString(onlyExplicitlyIncluded = true)
+@ToString(onlyExplicitlyIncluded = true, callSuper = true)
 public final class UserId extends Id {
   // region Factories
 
