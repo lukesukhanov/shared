@@ -4,6 +4,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
@@ -18,7 +19,7 @@ public abstract class Id {
   // region Fields
 
   /** Значение ID. */
-  @EqualsAndHashCode.Include @ToString.Include private final UUID value;
+  @EqualsAndHashCode.Include @ToString.Include @NonNull private final UUID value;
 
   // endregion
 }
