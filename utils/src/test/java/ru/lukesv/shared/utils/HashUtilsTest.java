@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 class HashUtilsTest {
     //region Tests
+    //region getSha256Hash(String)
 
     @ParameterizedTest
     @CsvSource(
@@ -35,6 +36,9 @@ class HashUtilsTest {
             .isThrownBy(() -> HashUtils.getSha256Hash(null))
             .withMessage("string");
     }
+
+    //endregion
+    //region getSha256HashBase64UrlWithoutPadding(String)
 
     @ParameterizedTest
     @CsvSource({
@@ -60,6 +64,9 @@ class HashUtilsTest {
             .withMessage("string");
     }
 
+    //endregion
+    //region createSha256MessageDigest()
+
     @Test
     @DisplayName("createSha256MessageDigest() возвращает корректный SHA-256 дайджест сообщения")
     void createSha256MessageDigest_returnsCorrectDigest() {
@@ -81,5 +88,6 @@ class HashUtilsTest {
             .isNotSameAs(HashUtils.createSha256MessageDigest());
     }
 
+    //endregion
     //endregion
 }
