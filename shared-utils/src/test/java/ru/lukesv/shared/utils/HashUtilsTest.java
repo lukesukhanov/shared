@@ -41,7 +41,8 @@ class HashUtilsTest {
     "'test', n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg"
   })
   @DisplayName("getSha256HashBase64UrlWithoutPadding(String) возвращает корректный хеш")
-  void getSha256HashBase64UrlWithoutPadding_returnsCorrectHash(String string, String expectedHash) {
+  void getSha256HashBase64UrlWithoutPadding_inputIsValid_returnsCorrectHash(
+      String string, String expectedHash) {
     assertThat(HashUtils.getSha256HashBase64UrlWithoutPadding(string)).isEqualTo(expectedHash);
   }
 

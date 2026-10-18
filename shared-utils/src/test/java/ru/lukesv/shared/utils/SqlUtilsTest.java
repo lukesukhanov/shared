@@ -102,7 +102,7 @@ class SqlUtilsTest {
   @DisplayName(
       "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если передано "
           + "некорректное название поля")
-  void prepareFieldsToUpdate_invalidFieldName_throwsIllegalArgumentException(String fieldName) {
+  void prepareFieldsToUpdate_fieldNameIsInvalid_throwsIllegalArgumentException(String fieldName) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
         .withMessage("Field name '%s' is not a valid field name", fieldName);
@@ -112,7 +112,7 @@ class SqlUtilsTest {
   @DisplayName(
       "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название "
           + "поля длиннее 63 символов")
-  void prepareFieldsToUpdate_tooLongFieldName_throwsIllegalArgumentException() {
+  void prepareFieldsToUpdate_fieldNameIsTooLong_throwsIllegalArgumentException() {
     String fieldName = "a".repeat(64);
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of(fieldName)))
@@ -146,7 +146,7 @@ class SqlUtilsTest {
   @DisplayName(
       "prepareFieldsToUpdate(Collection<String>) проверяет формат названий полей раньше, чем "
           + "наличие дубликатов")
-  void prepareFieldsToUpdate_duplicateInvalidFields_reportsInvalidFieldName() {
+  void prepareFieldsToUpdate_invalidFieldsAreDuplicated_reportsInvalidFieldName() {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("bad-name", "bad-name")))
         .withMessage("Field name 'bad-name' is not a valid field name");

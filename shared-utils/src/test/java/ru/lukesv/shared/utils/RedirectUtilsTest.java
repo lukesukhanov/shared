@@ -53,7 +53,7 @@ class RedirectUtilsTest {
 
   @Test
   @DisplayName("getHtmlForRedirect(String) экранирует URI в HTML")
-  void getHtmlForRedirect_uriWithSpecialChars_escapesUri() {
+  void getHtmlForRedirect_uriContainsSpecialChars_escapesUri() {
     assertThat(RedirectUtils.getHtmlForRedirect("https://example.com/?a=1&b='2'"))
         .contains("url=https://example.com/?a=1&amp;b='2'\"")
         .contains("<a href=\"https://example.com/?a=1&amp;b='2'\">")
@@ -76,7 +76,7 @@ class RedirectUtilsTest {
   @DisplayName(
       "getHtmlForRedirect(String) бросает IllegalArgumentException, если URI не иерархический или "
           + "не содержит хост")
-  void getHtmlForRedirect_opaqueUriOrUriWithoutHost_throwsIllegalArgumentException(
+  void getHtmlForRedirect_uriIsOpaqueOrDoesntContainHost_throwsIllegalArgumentException(
       String redirectUri) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> RedirectUtils.getHtmlForRedirect(redirectUri))
