@@ -18,23 +18,6 @@ java {
     withSourcesJar()
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.add("-parameters")
-    options.errorprone {
-        check("NullAway", CheckSeverity.ERROR)
-        option("NullAway:OnlyNullMarked", "true")
-        option("NullAway:JSpecifyMode", "true")
-    }
-}
-
-tasks.compileTestJava {
-    options.errorprone.disable("NullAway")
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-
 publishing {
     publications {
         create<MavenPublication>("java") {
@@ -54,9 +37,6 @@ publishing {
 spotless {
     java {
         googleJavaFormat(libs.findVersion("google-java-format").get().requiredVersion)
-        removeUnusedImports()
-        trimTrailingWhitespace()
-        endWithNewline()
     }
     kotlinGradle {
         ktlint()
@@ -65,6 +45,23 @@ spotless {
 
 lombok {
     version = libs.findVersion("lombok").get().requiredVersion
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-parameters")
+    options.errorprone {
+        check("NullAway", CheckSeverity.ERROR)
+        option("NullAway:OnlyNullMarked", "true")
+        option("NullAway:JSpecifyMode", "true")
+    }
+}
+
+tasks.compileTestJava {
+    options.errorprone.disable("NullAway")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 dependencies {
