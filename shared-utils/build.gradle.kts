@@ -5,7 +5,7 @@ plugins {
 dependencies {
     api(libs.apache.commons.lang3)
     api(libs.apache.commons.text)
-    api(libs.google.guava)
+    api(libs.guava)
     api(libs.nimbus.jose.jwt)
     api(libs.slf4j.api)
 }

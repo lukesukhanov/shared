@@ -1,12 +1,12 @@
 [versions]
 
 apache-commons-text = "1.15.0"
-aws = "2.55.12"
+aws-bom = "2.55.12"
 equalsverifier = "4.5.2"
 errorprone-core = "2.50.0"
 errorprone-plugin = "5.1.1"
-google-guava = "33.7.2-jre"
 google-java-format = "1.36.1"
+guava = "33.7.2-jre"
 lombok = "1.18.48"
 lombok-plugin = "9.8.0"
 nimbus-jose-jwt = "10.10"
@@ -24,12 +24,12 @@ apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3" }
 apache-commons-text = { group = "org.apache.commons", name = "commons-text", version.ref = "apache-commons-text" }
 assertj-core = { group = "org.assertj", name = "assertj-core" }
 aws-apache-client = { group = "software.amazon.awssdk", name = "apache-client" }
-aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws" }
+aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws-bom" }
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
 equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", version.ref = "equalsverifier" }
 errorprone-core = { group = "com.google.errorprone", name = "error_prone_core", version.ref = "errorprone-core" }
 errorprone-plugin = { group = "net.ltgt.gradle", name = "gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
-google-guava = { group = "com.google.guava", name = "guava", version.ref = "google-guava" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 jedis = { group = "redis.clients", name = "jedis" }
 jspecify = { group = "org.jspecify", name = "jspecify" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
