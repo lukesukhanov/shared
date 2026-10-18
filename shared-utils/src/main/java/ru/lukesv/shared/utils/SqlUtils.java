@@ -144,7 +144,8 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
-  public static String prepareFieldsToUpdate(@Nullable Collection<String> fieldsToUpdate) {
+  public static String prepareFieldsToUpdate(
+      @Nullable Collection<@Nullable String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
     if (fieldsToUpdate.isEmpty()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
@@ -152,7 +153,9 @@ public final class SqlUtils {
     if (fieldsToUpdate.stream().anyMatch(Objects::isNull)) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains null");
     }
-    for (String fieldToUpdate : fieldsToUpdate) {
+    @SuppressWarnings("NullAway")
+    Collection<String> nonNullFieldsToUpdate = fieldsToUpdate;
+    for (String fieldToUpdate : nonNullFieldsToUpdate) {
       if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
         throw new IllegalArgumentException(
             "Field name '%s' is not a valid field name".formatted(fieldToUpdate));
@@ -163,12 +166,14 @@ public final class SqlUtils {
       }
     }
     List<String> fieldsToUpdateInLowerCase =
-        fieldsToUpdate.stream().map((String field) -> field.toLowerCase(Locale.ROOT)).toList();
+        nonNullFieldsToUpdate.stream()
+            .map((String field) -> field.toLowerCase(Locale.ROOT))
+            .toList();
     if (Set.copyOf(fieldsToUpdateInLowerCase).size() != fieldsToUpdateInLowerCase.size()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains duplicates");
     }
     StringBuilder fieldsToUpdateString = new StringBuilder();
-    for (String fieldToUpdate : fieldsToUpdate) {
+    for (String fieldToUpdate : nonNullFieldsToUpdate) {
       fieldsToUpdateString.append(fieldToUpdate);
       fieldsToUpdateString.append(" = :");
       fieldsToUpdateString.append(fieldToUpdate);
