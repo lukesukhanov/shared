@@ -28,7 +28,7 @@ aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws" 
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
 equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", version.ref = "equalsverifier" }
 errorprone-core = { group = "com.google.errorprone", name = "error_prone_core", version.ref = "errorprone-core" }
-errorprone-plugin = { group = "net.ltgt.errorprone", name = "net.ltgt.errorprone.gradle.plugin", version.ref = "errorprone-plugin" }
+errorprone-plugin = { group = "net.ltgt.gradle", name = "gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
 google-guava = { group = "com.google.guava", name = "guava", version.ref = "google-guava" }
 jedis = { group = "redis.clients", name = "jedis" }
 jspecify = { group = "org.jspecify", name = "jspecify" }
