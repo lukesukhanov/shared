@@ -47,9 +47,8 @@ class HashUtilsTest {
 
   @Test
   @DisplayName(
-      "getSha256HashBase64UrlWithoutPadding(String) бросает NullPointerException, если "
-          + "в качестве string"
-          + " передан null")
+      "getSha256HashBase64UrlWithoutPadding(String) бросает NullPointerException, "
+          + "если в качестве string передан null")
   void getSha256HashBase64UrlWithoutPadding_stringIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
         .isThrownBy(() -> HashUtils.getSha256HashBase64UrlWithoutPadding(null))
