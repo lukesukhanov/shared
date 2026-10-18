@@ -50,12 +50,16 @@ publishing {
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
+
 spotless {
     java {
         googleJavaFormat(libs.findVersion("google-java-format").get().requiredVersion)
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()
+    }
+    kotlinGradle {
+        ktlint()
     }
 }
 
