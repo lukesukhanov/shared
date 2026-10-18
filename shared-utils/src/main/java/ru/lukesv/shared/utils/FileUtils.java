@@ -111,8 +111,7 @@ public final class FileUtils {
     int end = 0;
     while (end < string.length()) {
       int codePoint = string.codePointAt(end);
-      int codePointLength =
-          codePoint < 0x80 ? 1 : codePoint < 0x800 ? 2 : codePoint < 0x10000 ? 3 : 4;
+      int codePointLength = getUtf8Length(codePoint);
       if (length + codePointLength > maxLength) {
         break;
       }
@@ -130,6 +129,25 @@ public final class FileUtils {
    */
   private static int getUtf8Length(String string) {
     return string.getBytes(StandardCharsets.UTF_8).length;
+  }
+
+  /**
+   * Возвращает длину символа в байтах UTF-8.
+   *
+   * @param codePoint Код символа.
+   * @return Длина символа в байтах UTF-8.
+   */
+  private static int getUtf8Length(int codePoint) {
+    if (codePoint < 0x80) {
+      return 1;
+    }
+    if (codePoint < 0x800) {
+      return 2;
+    }
+    if (codePoint < 0x10000) {
+      return 3;
+    }
+    return 4;
   }
 
   // endregion
