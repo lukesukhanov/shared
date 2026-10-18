@@ -10,11 +10,9 @@ import lombok.NoArgsConstructor;
 public final class SecretUtils {
   // region Constants
 
-  /** Base64URL кодировщик, кодирующий без паддинга. */
   private static final Base64.Encoder BASE_64_URL_ENCODER_WITHOUT_PADDING =
       Base64.getUrlEncoder().withoutPadding();
 
-  /** Длина секрета в байтах. */
   private static final int SECRET_LENGTH_IN_BYTES = 32;
 
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
