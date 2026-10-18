@@ -74,6 +74,9 @@ public final class RedirectUtils {
       throw new IllegalArgumentException(
           "Scheme '%s' is not allowed for redirect URI".formatted(scheme));
     }
+    if (redirectUri.isOpaque() || redirectUri.getHost() == null) {
+      throw new IllegalArgumentException("Redirect URI must be hierarchical and contain a host");
+    }
   }
 
   // endregion
