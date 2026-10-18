@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    api(platform(libs.spring.boot.dependencies))
     api(libs.apache.commons.lang3)
     api(libs.apache.commons.text)
     api(libs.google.guava)

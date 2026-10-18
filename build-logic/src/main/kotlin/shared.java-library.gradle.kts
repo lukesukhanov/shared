@@ -64,6 +64,7 @@ spotless {
 }
 
 dependencies {
+    api(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api("org.jspecify:jspecify:1.0.1")
     errorprone("com.google.errorprone:error_prone_core:2.50.0")
     errorprone("com.uber.nullaway:nullaway:0.14.2")
