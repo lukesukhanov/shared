@@ -19,6 +19,114 @@ public final class SqlUtils {
   private static final Pattern ALLOWED_FIELD_NAME_PATTERN =
       Pattern.compile("[a-zA-Z_][a-zA-Z0-9_]{0,62}");
 
+  /**
+   * Множество ключевых слов postgres в нижнем регистре, которые нельзя использовать как название
+   * столбца без кавычек.
+   */
+  private static final Set<String> RESERVED_KEYWORDS =
+      Set.of(
+          "all",
+          "analyse",
+          "analyze",
+          "and",
+          "any",
+          "array",
+          "as",
+          "asc",
+          "asymmetric",
+          "authorization",
+          "binary",
+          "both",
+          "case",
+          "cast",
+          "check",
+          "collate",
+          "collation",
+          "column",
+          "concurrently",
+          "constraint",
+          "create",
+          "cross",
+          "current_catalog",
+          "current_date",
+          "current_role",
+          "current_schema",
+          "current_time",
+          "current_timestamp",
+          "current_user",
+          "default",
+          "deferrable",
+          "desc",
+          "distinct",
+          "do",
+          "else",
+          "end",
+          "except",
+          "false",
+          "fetch",
+          "for",
+          "foreign",
+          "freeze",
+          "from",
+          "full",
+          "grant",
+          "group",
+          "having",
+          "ilike",
+          "in",
+          "initially",
+          "inner",
+          "intersect",
+          "into",
+          "is",
+          "isnull",
+          "join",
+          "lateral",
+          "leading",
+          "left",
+          "like",
+          "limit",
+          "localtime",
+          "localtimestamp",
+          "natural",
+          "not",
+          "notnull",
+          "null",
+          "offset",
+          "on",
+          "only",
+          "or",
+          "order",
+          "outer",
+          "overlaps",
+          "placing",
+          "primary",
+          "references",
+          "returning",
+          "right",
+          "select",
+          "session_user",
+          "similar",
+          "some",
+          "symmetric",
+          "system_user",
+          "table",
+          "tablesample",
+          "then",
+          "to",
+          "trailing",
+          "true",
+          "union",
+          "unique",
+          "user",
+          "using",
+          "variadic",
+          "verbose",
+          "when",
+          "where",
+          "window",
+          "with");
+
   // endregion
   // region Public static
 
@@ -31,10 +139,13 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если передана пустая коллекция полей.
    * @throws IllegalArgumentException Если переданная коллекция полей содержит {@code null}.
    * @throws IllegalArgumentException Если передано некорректное название поля.
+   * @throws IllegalArgumentException Если название поля является зарезервированным ключевым словом
+   *     SQL (без учёта регистра).
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
-  public static String prepareFieldsToUpdate(@Nullable Collection<String> fieldsToUpdate) {
+  public static String prepareFieldsToUpdate(
+      @Nullable Collection<@Nullable String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
     if (fieldsToUpdate.isEmpty()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
@@ -46,6 +157,10 @@ public final class SqlUtils {
       if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
         throw new IllegalArgumentException(
             "Field name '%s' is not a valid field name".formatted(fieldToUpdate));
+      }
+      if (RESERVED_KEYWORDS.contains(fieldToUpdate.toLowerCase(Locale.ROOT))) {
+        throw new IllegalArgumentException(
+            "Field name '%s' is a reserved SQL keyword".formatted(fieldToUpdate));
       }
     }
     List<String> fieldsToUpdateInLowerCase =

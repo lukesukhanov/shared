@@ -25,6 +25,7 @@ class SqlUtilsTest {
         arguments(List.of("name"), "name = :name"),
         arguments(List.of("firstName"), "firstName = :firstName"),
         arguments(List.of("_field1"), "_field1 = :_field1"),
+        arguments(List.of("name", "type", "value"), "name = :name, type = :type, value = :value"),
         arguments(List.of("a".repeat(63)), "a".repeat(63) + " = :" + "a".repeat(63)),
         arguments(
             List.of("last_name", "firstName", "age"),
@@ -116,6 +117,17 @@ class SqlUtilsTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of(fieldName)))
         .withMessage("Field name '%s' is not a valid field name", fieldName);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"order", "user", "group", "ORDER", "User", "left", "current_user"})
+  @DisplayName(
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название"
+          + " поля является зарезервированным ключевым словом SQL")
+  void prepareFieldsToUpdate_reservedKeyword_throwsIllegalArgumentException(String fieldName) {
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
+        .withMessage("Field name '%s' is a reserved SQL keyword", fieldName);
   }
 
   @ParameterizedTest
