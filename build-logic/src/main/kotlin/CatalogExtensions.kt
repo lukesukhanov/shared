@@ -18,8 +18,6 @@ internal fun VersionCatalog.version(alias: String): String {
         findVersion(alias).orElseThrow {
             IllegalArgumentException("Version '$alias' not found in catalog '$name'")
         }
-    return constraint.requiredVersion.takeIf {
-        it.isNotEmpty()
-    }
+    return constraint.requiredVersion.takeIf(String::isNotEmpty)
         ?: throw IllegalArgumentException("Version '$alias' in catalog '$name' has no required version: $constraint")
 }

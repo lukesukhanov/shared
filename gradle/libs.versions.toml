@@ -32,8 +32,6 @@ errorprone-plugin = { group = "net.ltgt.gradle", name = "gradle-errorprone-plugi
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 jedis = { group = "redis.clients", name = "jedis" }
 jspecify = { group = "org.jspecify", name = "jspecify" }
-junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
-junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "lombok-plugin" }
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 nullaway = { group = "com.uber.nullaway", name = "nullaway", version.ref = "nullaway" }
