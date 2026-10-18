@@ -2,10 +2,12 @@ plugins {
     id("shared.root")
 }
 
+val buildLogic = gradle.includedBuild("build-logic")
+
 tasks.check {
-    dependsOn(gradle.includedBuild("build-logic").task(":spotlessCheck"))
+    dependsOn(buildLogic.task(":spotlessCheck"))
 }
 
 tasks.spotlessApply {
-    dependsOn(gradle.includedBuild("build-logic").task(":spotlessApply"))
+    dependsOn(buildLogic.task(":spotlessApply"))
 }
