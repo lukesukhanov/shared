@@ -139,7 +139,7 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если переданная коллекция полей содержит {@code null}.
    * @throws IllegalArgumentException Если передано некорректное название поля.
    * @throws IllegalArgumentException Если название поля является зарезервированным ключевым словом
-   *     SQL (без учёта регистра).
+   *     postgres (без учёта регистра).
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
@@ -158,7 +158,7 @@ public final class SqlUtils {
       }
       if (RESERVED_KEYWORDS.contains(fieldToUpdate.toLowerCase(Locale.ROOT))) {
         throw new IllegalArgumentException(
-            "Field name '%s' is a reserved SQL keyword".formatted(fieldToUpdate));
+            "Field name '%s' is a reserved postgres keyword".formatted(fieldToUpdate));
       }
     }
     List<String> fieldsToUpdateInLowerCase =
