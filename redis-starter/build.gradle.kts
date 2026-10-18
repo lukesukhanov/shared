@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(projects.utils)
+    api(projects.sharedUtils)
     api(libs.jedis)
     implementation(libs.spring.boot.starter.validation)
 }

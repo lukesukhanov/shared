@@ -13,7 +13,7 @@ include("postgres-starter")
 include("redis-starter")
 include("s3-starter")
 include("service-starter")
-include("utils")
+include("shared-utils")
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 

@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(projects.utils)
+    api(projects.sharedUtils)
     api(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.liquibase)
     runtimeOnly(libs.postgres)
