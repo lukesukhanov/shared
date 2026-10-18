@@ -1,13 +1,5 @@
 plugins {
-    base
-    alias(libs.plugins.spotless)
-}
-
-spotless {
-    kotlinGradle {
-        target("*.gradle.kts")
-        ktlint()
-    }
+    id("shared.root")
 }
 
 tasks.check {
