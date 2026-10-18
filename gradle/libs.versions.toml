@@ -13,6 +13,10 @@ nullaway = "0.14.2"
 spotless-plugin = "8.10.4"
 spring-boot = "4.1.1"
 
+[plugins]
+
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless-plugin" }
+
 [libraries]
 
 apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3" }
