@@ -13,14 +13,14 @@ import lombok.experimental.SuperBuilder;
 public final class UserId extends Id {
   // region Factories
 
+  public static UserId of(WithUserId modelWithUserId) {
+    Objects.requireNonNull(modelWithUserId, "modelWithUserId");
+    return UserId.of(modelWithUserId.getUserId());
+  }
+
   public static UserId of(UUID value) {
     Objects.requireNonNull(value, "value");
     return UserId.builder().value(value).build();
-  }
-
-  public static UserId of(WithUserId modelWithUserId) {
-    Objects.requireNonNull(modelWithUserId, "modelWithUserId");
-    return UserId.builder().value(modelWithUserId.getUserId()).build();
   }
 
   // endregion
