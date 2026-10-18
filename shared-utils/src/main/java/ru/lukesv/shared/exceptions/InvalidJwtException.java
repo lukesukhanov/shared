@@ -1,6 +1,6 @@
 package ru.lukesv.shared.exceptions;
 
-/** Исключение, вылетающее, если JWT не прошёл проверку. */
+/** Исключение, связанное с тем, что JWT не прошёл проверку */
 public final class InvalidJwtException extends Exception {
   // region Constructors
 
