@@ -69,7 +69,7 @@ public final class RedirectUtils {
     try {
       redirectUri = new URI(redirectUriString);
     } catch (URISyntaxException e) {
-      throw new IllegalArgumentException("Incorrect format of redirect URI");
+      throw new IllegalArgumentException("Incorrect format of redirect URI", e);
     }
     String scheme = redirectUri.getScheme();
     if (scheme == null || !ALLOWED_REDIRECT_URI_SCHEMES.contains(scheme.toLowerCase(Locale.ROOT))) {
