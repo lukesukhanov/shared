@@ -36,7 +36,7 @@ public final class RedirectUtils {
    */
   public static String getHtmlForRedirect(String redirectUri) {
     Objects.requireNonNull(redirectUri, "redirectUri");
-    RedirectUtils.requireAllowedRedirectUri(redirectUri);
+    requireAllowedRedirectUri(redirectUri);
     String escapedRedirectUri = StringEscapeUtils.escapeHtml4(redirectUri);
     return """
             <!DOCTYPE HTML>
