@@ -16,7 +16,7 @@ public final class SqlUtils {
 
   /** Шаблон допустимого формата названия поля. */
   private static final Pattern ALLOWED_FIELD_NAME_PATTERN =
-      Pattern.compile("[a-zA-Z_][a-zA-Z0-9_]{0,62}");
+      Pattern.compile("[a-z_][a-z0-9_]{0,62}");
 
   // endregion
   // region Public static
