@@ -5,7 +5,7 @@ plugins {
 
 spotless {
     kotlinGradle {
-        target("*.gradle.kts", "src/main/kotlin/**/*.gradle.kts", "../*.gradle.kts")
+        target("*.gradle.kts", "src/main/kotlin/**/*.gradle.kts")
         ktlint()
     }
 }
