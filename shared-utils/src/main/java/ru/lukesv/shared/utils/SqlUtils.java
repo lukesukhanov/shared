@@ -46,7 +46,7 @@ public final class SqlUtils {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains duplicates");
     }
     StringBuilder fieldsToUpdateString = new StringBuilder();
-    for (String fieldToUpdateInLowerCase : fieldsToUpdateInLowerCase) {
+    for (String fieldToUpdateInLowerCase : fieldsToUpdate) {
       if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdateInLowerCase).matches()) {
         throw new IllegalArgumentException(
             "Field name '%s' is not a valid field name".formatted(fieldToUpdateInLowerCase));
