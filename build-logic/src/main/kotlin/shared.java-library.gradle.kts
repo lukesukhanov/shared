@@ -42,7 +42,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
     options.errorprone {
         check("NullAway", CheckSeverity.ERROR)
-        option("NullAway:OnlyNullMarked", "true")
+        option("NullAway:AnnotatedPackages", "ru.lukesv.shared")
         option("NullAway:JSpecifyMode", "true")
     }
 }
