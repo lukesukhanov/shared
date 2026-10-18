@@ -123,7 +123,7 @@ class SqlUtilsTest {
   @ValueSource(strings = {"order", "user", "group", "ORDER", "User", "left", "current_user"})
   @DisplayName(
       "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название "
-          + "поля является зарезервированным ключевым словом SQL")
+          + "поля является зарезервированным ключевым словом postgres")
   void prepareFieldsToUpdate_keywordIsReserved_throwsIllegalArgumentException(String fieldName) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
