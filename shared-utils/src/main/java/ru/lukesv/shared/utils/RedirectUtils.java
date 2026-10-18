@@ -3,6 +3,7 @@ package ru.lukesv.shared.utils;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -30,9 +31,11 @@ public final class RedirectUtils {
    *
    * @param redirectUri URI для редиректа пользователя.
    * @return HTML для редиректа пользователя.
+   * @throws NullPointerException Если в качестве {@code redirectUri} передан {@code null}.
    * @throws IllegalArgumentException Если URI для редиректа пользователя не корректен.
    */
   public static String getHtmlForRedirect(String redirectUri) {
+    Objects.requireNonNull(redirectUri, "redirectUri");
     RedirectUtils.requireAllowedRedirectUri(redirectUri);
     String escapedRedirectUri = StringEscapeUtils.escapeHtml4(redirectUri);
     return """
