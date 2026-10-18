@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jspecify.annotations.Nullable;
 
 /** Вспомогательные методы для работы с файлами. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -61,7 +60,7 @@ public final class FileUtils {
    * @return Очищенное имя файла.
    * @throws NullPointerException Если в качестве {@code rawFileName} передан {@code null}.
    */
-  public static String sanitizeFileName(@Nullable String rawFileName) {
+  public static String sanitizeFileName(String rawFileName) {
     Objects.requireNonNull(rawFileName, "rawFileName");
     String fileName = Normalizer.normalize(rawFileName, Normalizer.Form.NFC);
     fileName =

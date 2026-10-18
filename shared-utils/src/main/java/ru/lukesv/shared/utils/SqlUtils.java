@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jspecify.annotations.Nullable;
 
 /** Вспомогательные методы для работы с SQL запросами. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -144,8 +143,7 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
    *     регистра).
    */
-  public static String prepareFieldsToUpdate(
-      @Nullable Collection<@Nullable String> fieldsToUpdate) {
+  public static String prepareFieldsToUpdate(Collection<String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
     if (fieldsToUpdate.isEmpty()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' is empty");
@@ -153,9 +151,7 @@ public final class SqlUtils {
     if (fieldsToUpdate.stream().anyMatch(Objects::isNull)) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains null");
     }
-    @SuppressWarnings("NullAway")
-    Collection<String> nonNullFieldsToUpdate = fieldsToUpdate;
-    for (String fieldToUpdate : nonNullFieldsToUpdate) {
+    for (String fieldToUpdate : fieldsToUpdate) {
       if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
         throw new IllegalArgumentException(
             "Field name '%s' is not a valid field name".formatted(fieldToUpdate));
@@ -166,14 +162,12 @@ public final class SqlUtils {
       }
     }
     List<String> fieldsToUpdateInLowerCase =
-        nonNullFieldsToUpdate.stream()
-            .map((String field) -> field.toLowerCase(Locale.ROOT))
-            .toList();
+        fieldsToUpdate.stream().map((String field) -> field.toLowerCase(Locale.ROOT)).toList();
     if (Set.copyOf(fieldsToUpdateInLowerCase).size() != fieldsToUpdateInLowerCase.size()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains duplicates");
     }
     StringBuilder fieldsToUpdateString = new StringBuilder();
-    for (String fieldToUpdate : nonNullFieldsToUpdate) {
+    for (String fieldToUpdate : fieldsToUpdate) {
       fieldsToUpdateString.append(fieldToUpdate);
       fieldsToUpdateString.append(" = :");
       fieldsToUpdateString.append(fieldToUpdate);

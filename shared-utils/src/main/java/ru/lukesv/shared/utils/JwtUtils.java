@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import ru.lukesv.shared.constants.JwtClaims;
 import ru.lukesv.shared.exceptions.InvalidJwtException;
 
@@ -45,9 +44,7 @@ public final class JwtUtils {
    *     для проверки подписи токенов.
    */
   public static ConfigurableJWTProcessor<SecurityContext> createSignedJwtProcessor(
-      @Nullable String jwkSetUrlAsString,
-      @Nullable String expectedIssuer,
-      @Nullable String expectedAudience) {
+      String jwkSetUrlAsString, String expectedIssuer, String expectedAudience) {
     Objects.requireNonNull(jwkSetUrlAsString, "jwkSetUrlAsString");
     Objects.requireNonNull(expectedIssuer, "expectedIssuer");
     Objects.requireNonNull(expectedAudience, "expectedAudience");
@@ -79,7 +76,7 @@ public final class JwtUtils {
    * @throws JOSEException В случае неудачной попытки проверить JWT.
    */
   public static JWTClaimsSet validateSignedJwt(
-      @Nullable String signedJwt, @Nullable JWTProcessor<SecurityContext> processor)
+      String signedJwt, JWTProcessor<SecurityContext> processor)
       throws InvalidJwtException, JOSEException {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Objects.requireNonNull(processor, "processor");
@@ -98,7 +95,7 @@ public final class JwtUtils {
    * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
    * @throws IllegalArgumentException Если не получилось получить клейм из JWT.
    */
-  public static Optional<Instant> parseExpirationTimeUnverified(@Nullable String signedJwt) {
+  public static Optional<Instant> parseExpirationTimeUnverified(String signedJwt) {
     Objects.requireNonNull(signedJwt, "signedJwt");
     try {
       Date expClaimValue = SignedJWT.parse(signedJwt).getJWTClaimsSet().getExpirationTime();
@@ -120,8 +117,7 @@ public final class JwtUtils {
    * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
    * @throws IllegalArgumentException Если не получилось получить клейм из JWT.
    */
-  public static Optional<String> parseStringClaimUnverified(
-      @Nullable String signedJwt, @Nullable String claimName) {
+  public static Optional<String> parseStringClaimUnverified(String signedJwt, String claimName) {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Objects.requireNonNull(claimName, "claimName");
     try {

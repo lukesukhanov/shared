@@ -8,7 +8,6 @@ import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.text.StringEscapeUtils;
-import org.jspecify.annotations.Nullable;
 
 /** Вспомогательные методы для работы с редиректами. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -35,7 +34,7 @@ public final class RedirectUtils {
    * @throws NullPointerException Если в качестве {@code redirectUri} передан {@code null}.
    * @throws IllegalArgumentException Если URI для редиректа пользователя не корректен.
    */
-  public static String getHtmlForRedirect(@Nullable String redirectUri) {
+  public static String getHtmlForRedirect(String redirectUri) {
     Objects.requireNonNull(redirectUri, "redirectUri");
     RedirectUtils.requireAllowedRedirectUri(redirectUri);
     String escapedRedirectUri = StringEscapeUtils.escapeHtml4(redirectUri);

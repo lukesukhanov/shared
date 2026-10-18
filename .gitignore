@@ -32,5 +32,8 @@ build/
 # Kotlin
 .kotlin/
 
+# Claude
+CLAUDE.md
+
 # Local configs
 application-dev.yaml
