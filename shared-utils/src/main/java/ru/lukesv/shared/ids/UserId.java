@@ -18,9 +18,9 @@ public final class UserId extends Id {
     return UserId.builder().value(value).build();
   }
 
-  public static UserId of(WithUserId modelWithId) {
-    Objects.requireNonNull(modelWithId, "modelWithId");
-    return UserId.builder().value(modelWithId.getUserId()).build();
+  public static UserId of(WithUserId modelWithUserId) {
+    Objects.requireNonNull(modelWithUserId, "modelWithUserId");
+    return UserId.builder().value(modelWithUserId.getUserId()).build();
   }
 
   // endregion
