@@ -2,10 +2,8 @@ plugins {
     id("shared.java-library")
 }
 
-val libs = the<VersionCatalogsExtension>().named("libs")
-
 dependencies {
-    api(libs.findLibrary("spring-boot-starter").get())
-    annotationProcessor(libs.findLibrary("spring-boot-autoconfigure-processor").get())
-    annotationProcessor(libs.findLibrary("spring-boot-configuration-processor").get())
+    api(libs.library("spring-boot-starter"))
+    annotationProcessor(libs.library("spring-boot-autoconfigure-processor"))
+    annotationProcessor(libs.library("spring-boot-configuration-processor"))
 }

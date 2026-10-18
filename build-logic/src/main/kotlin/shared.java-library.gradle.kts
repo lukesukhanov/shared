@@ -9,8 +9,6 @@ plugins {
     id("net.ltgt.errorprone")
 }
 
-val libs = the<VersionCatalogsExtension>().named("libs")
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -36,7 +34,7 @@ publishing {
 
 spotless {
     java {
-        googleJavaFormat(libs.findVersion("google-java-format").get().requiredVersion)
+        googleJavaFormat(libs.version("google-java-format"))
     }
     kotlinGradle {
         ktlint()
@@ -44,7 +42,7 @@ spotless {
 }
 
 lombok {
-    version = libs.findVersion("lombok").get().requiredVersion
+    version = libs.version("lombok")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -65,13 +63,13 @@ tasks.test {
 }
 
 dependencies {
-    api(platform(libs.findLibrary("spring-boot-dependencies").get()))
-    api(libs.findLibrary("jspecify").get())
-    annotationProcessor(platform(libs.findLibrary("spring-boot-dependencies").get()))
-    errorprone(libs.findLibrary("errorprone-core").get())
-    errorprone(libs.findLibrary("nullaway").get())
-    testImplementation(libs.findLibrary("assertj-core").get())
-    testImplementation(libs.findLibrary("equalsverifier").get())
-    testImplementation(libs.findLibrary("junit-jupiter").get())
-    testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
+    api(platform(libs.library("spring-boot-dependencies")))
+    api(libs.library("jspecify"))
+    annotationProcessor(platform(libs.library("spring-boot-dependencies")))
+    errorprone(libs.library("errorprone-core"))
+    errorprone(libs.library("nullaway"))
+    testImplementation(libs.library("assertj-core"))
+    testImplementation(libs.library("equalsverifier"))
+    testImplementation(libs.library("junit-jupiter"))
+    testRuntimeOnly(libs.library("junit-platform-launcher"))
 }
