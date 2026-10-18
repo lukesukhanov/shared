@@ -13,7 +13,7 @@ public interface JwtClaims {
   /** ID сессии, выданной клиенту OIDC провайдером. */
   String SID = "sid";
 
-  /** Хозяин токена. */
+  /** Субъект, которому выдан токен. */
   String SUB = "sub";
 
   // endregion
