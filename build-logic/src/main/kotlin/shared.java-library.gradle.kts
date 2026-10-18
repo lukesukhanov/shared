@@ -4,6 +4,7 @@ import net.ltgt.gradle.errorprone.errorprone
 plugins {
     `java-library`
     `maven-publish`
+    id("com.diffplug.spotless")
     id("io.freefair.lombok")
     id("net.ltgt.errorprone")
 }
@@ -45,6 +46,16 @@ publishing {
                 }
             }
         }
+    }
+}
+
+val libs = the<VersionCatalogsExtension>().named("libs")
+spotless {
+    java {
+        googleJavaFormat(libs.findVersion("google-java-format").get().requiredVersion)
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
     }
 }
 

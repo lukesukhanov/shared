@@ -4,8 +4,10 @@ apache-commons-text = "1.15.0"
 aws = "2.55.12"
 errorprone-plugin = "5.1.1"
 google-guava = "33.7.2-jre"
+google-java-format = "1.37.0"
 lombok-plugin = "9.8.0"
 nimbus-jose-jwt = "10.10"
+spotless-plugin = "8.10.4"
 spring-boot = "4.1.1"
 
 [libraries]
@@ -23,6 +25,7 @@ lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 postgres = { group = "org.postgresql", name = "postgresql" }
 slf4j-api = { group = "org.slf4j", name = "slf4j-api" }
+spotless-plugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless-plugin" }
 spring-boot-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
 spring-boot-starter-aspectj = { group = "org.springframework.boot", name = "spring-boot-starter-aspectj" }
 spring-boot-starter-jdbc = { group = "org.springframework.boot", name = "spring-boot-starter-jdbc" }
