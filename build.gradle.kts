@@ -4,7 +4,7 @@ plugins {
 
 val buildLogic = gradle.includedBuild("build-logic")
 
-tasks.check {
+tasks.spotlessCheck {
     dependsOn(buildLogic.task(":spotlessCheck"))
 }
 
