@@ -30,7 +30,8 @@ public final class SqlUtils {
    * @throws IllegalArgumentException Если передана пустая коллекция полей.
    * @throws IllegalArgumentException Если переданная коллекция полей содержит {@code null}.
    * @throws IllegalArgumentException Если передано некорректное название поля.
-   * @throws IllegalArgumentException Если среди переданных полей есть дубликаты.
+   * @throws IllegalArgumentException Если среди переданных полей есть дубликаты (без учёта
+   *     регистра).
    */
   public static String prepareFieldsToUpdate(Collection<String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
