@@ -317,38 +317,32 @@ class JwtUtilsTest {
   }
 
   // endregion
-  // region getSignedJwtExpiresDateWithoutSignatureVerification(String)
+  // region parseExpirationTimeUnverified(String)
 
   @Test
-  @DisplayName(
-      "getSignedJwtExpiresDateWithoutSignatureVerification(String) возвращает дату истечения срока действия")
-  void getSignedJwtExpiresDateWithoutSignatureVerification_expIsPresent_returnsIt()
-      throws Exception {
+  @DisplayName("parseExpirationTimeUnverified(String) возвращает дату истечения срока действия")
+  void parseExpirationTimeUnverified_expIsPresent_returnsIt() throws Exception {
 
     Instant expiresAt = Instant.now().truncatedTo(ChronoUnit.SECONDS).plus(5, ChronoUnit.MINUTES);
 
     String signedJwt = sign(validClaims().expirationTime(Date.from(expiresAt)).build(), signingKey);
 
-    assertThat(JwtUtils.getSignedJwtExpiresDateWithoutSignatureVerification(signedJwt))
-        .contains(expiresAt);
+    assertThat(JwtUtils.parseExpirationTimeUnverified(signedJwt)).contains(expiresAt);
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtExpiresDateWithoutSignatureVerification(String) возвращает пустой Optional, если клейма exp нет")
-  void getSignedJwtExpiresDateWithoutSignatureVerification_expIsAbsent_returnsEmpty()
-      throws Exception {
+      "parseExpirationTimeUnverified(String) возвращает пустой Optional, если клейма exp нет")
+  void parseExpirationTimeUnverified_expIsAbsent_returnsEmpty() throws Exception {
 
     String signedJwt = sign(validClaims().expirationTime(null).build(), signingKey);
 
-    assertThat(JwtUtils.getSignedJwtExpiresDateWithoutSignatureVerification(signedJwt)).isEmpty();
+    assertThat(JwtUtils.parseExpirationTimeUnverified(signedJwt)).isEmpty();
   }
 
   @Test
-  @DisplayName(
-      "getSignedJwtExpiresDateWithoutSignatureVerification(String) не проверяет подпись и срок действия JWT")
-  void getSignedJwtExpiresDateWithoutSignatureVerification_jwtIsUnverifiable_returnsExp()
-      throws Exception {
+  @DisplayName("parseExpirationTimeUnverified(String) не проверяет подпись и срок действия JWT")
+  void parseExpirationTimeUnverified_jwtIsUnverifiable_returnsExp() throws Exception {
 
     Instant expiredAt = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(5, ChronoUnit.MINUTES);
 
@@ -357,68 +351,58 @@ class JwtUtilsTest {
             validClaims().expirationTime(Date.from(expiredAt)).build(),
             new RSAKeyGenerator(2048).keyID("foreign-key").generate());
 
-    assertThat(JwtUtils.getSignedJwtExpiresDateWithoutSignatureVerification(signedJwt))
-        .contains(expiredAt);
+    assertThat(JwtUtils.parseExpirationTimeUnverified(signedJwt)).contains(expiredAt);
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", "not-a-jwt", "a.b.c"})
   @DisplayName(
-      "getSignedJwtExpiresDateWithoutSignatureVerification(String) бросает IllegalArgumentException, если JWT имеет "
+      "parseExpirationTimeUnverified(String) бросает IllegalArgumentException, если JWT имеет "
           + "неверный формат")
-  void
-      getSignedJwtExpiresDateWithoutSignatureVerification_jwtIsMalformed_throwsIllegalArgumentException(
-          String signedJwt) {
+  void parseExpirationTimeUnverified_jwtIsMalformed_throwsIllegalArgumentException(
+      String signedJwt) {
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> JwtUtils.getSignedJwtExpiresDateWithoutSignatureVerification(signedJwt))
+        .isThrownBy(() -> JwtUtils.parseExpirationTimeUnverified(signedJwt))
         .withMessage("Failed to get claim 'exp' from signed JWT");
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtExpiresDateWithoutSignatureVerification(String) бросает NullPointerException, если в качестве "
+      "parseExpirationTimeUnverified(String) бросает NullPointerException, если в качестве "
           + "signedJwt передан null")
-  void
-      getSignedJwtExpiresDateWithoutSignatureVerification_signedJwtIsNull_throwsNullPointerException() {
+  void parseExpirationTimeUnverified_signedJwtIsNull_throwsNullPointerException() {
 
     assertThatNullPointerException()
-        .isThrownBy(() -> JwtUtils.getSignedJwtExpiresDateWithoutSignatureVerification(null))
+        .isThrownBy(() -> JwtUtils.parseExpirationTimeUnverified(null))
         .withMessage("signedJwt");
   }
 
   // endregion
-  // region getSignedJwtStringClaimWithoutSignatureVerification(String, String)
+  // region parseStringClaimUnverified(String, String)
 
   @Test
-  @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) возвращает текстовый клейм")
-  void getSignedJwtStringClaimWithoutSignatureVerification_claimIsPresent_returnsIt()
-      throws Exception {
+  @DisplayName("parseStringClaimUnverified(String, String) возвращает текстовый клейм")
+  void parseStringClaimUnverified_claimIsPresent_returnsIt() throws Exception {
 
     String signedJwt = sign(validClaims().build(), signingKey);
 
-    assertThat(JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, "sub"))
-        .contains(TEST_SUBJECT);
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "sub")).contains(TEST_SUBJECT);
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) возвращает пустой Optional, если клейма "
-          + "нет")
-  void getSignedJwtStringClaimWithoutSignatureVerification_claimIsAbsent_returnsEmpty()
-      throws Exception {
+      "parseStringClaimUnverified(String, String) возвращает пустой Optional, если клейма " + "нет")
+  void parseStringClaimUnverified_claimIsAbsent_returnsEmpty() throws Exception {
 
     String signedJwt = sign(validClaims().build(), signingKey);
 
-    assertThat(JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, "nonce"))
-        .isEmpty();
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "nonce")).isEmpty();
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) не проверяет подпись и срок действия JWT")
-  void getSignedJwtStringClaimWithoutSignatureVerification_jwtIsUnverifiable_returnsClaim()
-      throws Exception {
+      "parseStringClaimUnverified(String, String) не проверяет подпись и срок действия JWT")
+  void parseStringClaimUnverified_jwtIsUnverifiable_returnsClaim() throws Exception {
 
     String signedJwt =
         sign(
@@ -427,65 +411,56 @@ class JwtUtilsTest {
                 .build(),
             new RSAKeyGenerator(2048).keyID("foreign-key").generate());
 
-    assertThat(JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, "sub"))
-        .contains(TEST_SUBJECT);
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "sub")).contains(TEST_SUBJECT);
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) бросает IllegalArgumentException, если "
+      "parseStringClaimUnverified(String, String) бросает IllegalArgumentException, если "
           + "клейм не текстовый")
-  void
-      getSignedJwtStringClaimWithoutSignatureVerification_claimIsNotString_throwsIllegalArgumentException()
-          throws Exception {
+  void parseStringClaimUnverified_claimIsNotString_throwsIllegalArgumentException()
+      throws Exception {
 
     String signedJwt = sign(validClaims().claim("count", 42).build(), signingKey);
 
     assertThatIllegalArgumentException()
-        .isThrownBy(
-            () -> JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, "count"))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, "count"))
         .withMessage("Failed to get claim 'count' from signed JWT");
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", "not-a-jwt", "a.b.c"})
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) бросает IllegalArgumentException, если JWT "
+      "parseStringClaimUnverified(String, String) бросает IllegalArgumentException, если JWT "
           + "имеет неверный формат")
-  void
-      getSignedJwtStringClaimWithoutSignatureVerification_jwtIsMalformed_throwsIllegalArgumentException(
-          String signedJwt) {
+  void parseStringClaimUnverified_jwtIsMalformed_throwsIllegalArgumentException(String signedJwt) {
     assertThatIllegalArgumentException()
-        .isThrownBy(
-            () -> JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, "sub"))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, "sub"))
         .withMessage("Failed to get claim 'sub' from signed JWT");
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) бросает NullPointerException, если в "
+      "parseStringClaimUnverified(String, String) бросает NullPointerException, если в "
           + "качестве signedJwt передан null")
   void
       getSignedJwtStringClaimWithoutSignatureVerification_signedJwtIsNull_throwsNullPointerException() {
 
     assertThatNullPointerException()
-        .isThrownBy(() -> JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(null, "sub"))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(null, "sub"))
         .withMessage("signedJwt");
   }
 
   @Test
   @DisplayName(
-      "getSignedJwtStringClaimWithoutSignatureVerification(String, String) бросает NullPointerException, если в "
+      "parseStringClaimUnverified(String, String) бросает NullPointerException, если в "
           + "качестве claimName передан null")
-  void
-      getSignedJwtStringClaimWithoutSignatureVerification_claimNameIsNull_throwsNullPointerException()
-          throws Exception {
+  void parseStringClaimUnverified_claimNameIsNull_throwsNullPointerException() throws Exception {
 
     String signedJwt = sign(validClaims().build(), signingKey);
 
     assertThatNullPointerException()
-        .isThrownBy(
-            () -> JwtUtils.getSignedJwtStringClaimWithoutSignatureVerification(signedJwt, null))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, null))
         .withMessage("claimName");
   }
 
