@@ -64,6 +64,7 @@ spotless {
 }
 
 dependencies {
+    annotationProcessor(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api(libs.findLibrary("jspecify").get())
     errorprone(libs.findLibrary("errorprone-core").get())
