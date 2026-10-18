@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":utils"))
+    api(projects.utils)
     api(libs.spring.boot.starter.validation)
     api(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.aspectj)

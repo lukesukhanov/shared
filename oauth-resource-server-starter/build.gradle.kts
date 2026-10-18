@@ -3,6 +3,6 @@ plugins {
 }
 
 dependencies {
-    api(project(":utils"))
+    api(projects.utils)
     api(libs.spring.boot.starter.oauth2.resource.server)
 }

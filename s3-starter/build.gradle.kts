@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":utils"))
+    api(projects.utils)
     api(platform(libs.aws.bom))
     api(libs.aws.s3)
     implementation(libs.aws.apache.client)
