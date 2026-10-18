@@ -2,18 +2,16 @@ package ru.lukesv.shared.ids;
 
 import java.util.UUID;
 
-/**
- * Модель с ID пользователя.
- */
+/** Модель с ID пользователя. */
 public interface WithUserId {
-    //region Public
+  // region Public
 
-    /**
-     * Возвращает ID пользователя.
-     *
-     * @return ID пользователя.
-     */
-    UUID getUserId();
+  /**
+   * Возвращает ID пользователя.
+   *
+   * @return ID пользователя.
+   */
+  UUID getUserId();
 
-    //endregion
+  // endregion
 }

@@ -6,13 +6,9 @@ import org.junit.jupiter.api.Test;
 
 class IdTest {
 
-    @Test
-    @DisplayName("equals(Object) и hashCode() соблюдают контракт")
-    void equalsAndHashCode_contractFulfilled() {
-
-        EqualsVerifier
-            .forClass(Id.class)
-            .withRedefinedSubclass(UserId.class)
-            .verify();
-    }
+  @Test
+  @DisplayName("equals(Object) и hashCode() соблюдают контракт")
+  void equalsAndHashCode_contractFulfilled() {
+    EqualsVerifier.forClass(Id.class).withRedefinedSubclass(UserId.class).verify();
+  }
 }

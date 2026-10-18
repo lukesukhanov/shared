@@ -1,30 +1,20 @@
 package ru.lukesv.shared.constants;
 
-/**
- * Клеймы JWT.
- */
+/** Клеймы JWT. */
 public interface JwtClaims {
-    //region Constants
+  // region Constants
 
-    /**
-     * Дата истечения срока жизни JWT.
-     */
-    String EXP = "exp";
+  /** Дата истечения срока жизни JWT. */
+  String EXP = "exp";
 
-    /**
-     * Строка, связывающая процесс OIDC с ID токеном.
-     */
-    String NONCE = "nonce";
+  /** Строка, связывающая процесс OIDC с ID токеном. */
+  String NONCE = "nonce";
 
-    /**
-     * ID сессии, выданной клиенту OIDC провайдером.
-     */
-    String SID = "sid";
+  /** ID сессии, выданной клиенту OIDC провайдером. */
+  String SID = "sid";
 
-    /**
-     * Хозяин токена.
-     */
-    String SUB = "sub";
+  /** Хозяин токена. */
+  String SUB = "sub";
 
-    //endregion
+  // endregion
 }
