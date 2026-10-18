@@ -16,7 +16,7 @@ class HashUtilsTest {
   @ParameterizedTest
   @CsvSource({
     "'', e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "test', b16aed4574ac050d68317a657cfad5f89c4c3c4df0612deb0a2c736928d5860a"
+    "'test', 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
   })
   @DisplayName("getSha256Hash(String) возвращает корректный хеш")
   void getSha256Hash_returnsCorrectHash(String string, String expectedHash) {
@@ -38,7 +38,7 @@ class HashUtilsTest {
   @ParameterizedTest
   @CsvSource({
     "'', 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
-    "test', sWrtRXSsBQ1oMXplfPrV-JxMPE3wYS3rCixzaSjVhgo"
+    "'test', n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg"
   })
   @DisplayName("getSha256HashBase64UrlWithoutPadding(String) возвращает корректный хеш")
   void getSha256HashBase64UrlWithoutPadding_returnsCorrectHash(String string, String expectedHash) {
