@@ -63,6 +63,10 @@ spotless {
     }
 }
 
+lombok {
+    version = libs.findVersion("lombok").get().requiredVersion
+}
+
 dependencies {
     annotationProcessor(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api(platform(libs.findLibrary("spring-boot-dependencies").get()))
