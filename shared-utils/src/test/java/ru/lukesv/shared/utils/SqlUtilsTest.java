@@ -48,17 +48,17 @@ class SqlUtilsTest {
   @ParameterizedTest
   @MethodSource("fieldsToUpdateWithExpectedString")
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) возвращает строку с полями в порядке итерации"
-          + " коллекции")
-  void prepareFieldsToUpdate_validFields_returnsFieldsToUpdateString(
+      "prepareFieldsToUpdate(Collection<String>) возвращает строку с полями в порядке итерации "
+          + "коллекции")
+  void prepareFieldsToUpdate_fieldsAreValid_returnsFieldsToUpdateString(
       Collection<String> fieldsToUpdate, String expectedString) {
     assertThat(SqlUtils.prepareFieldsToUpdate(fieldsToUpdate)).isEqualTo(expectedString);
   }
 
   @Test
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает NullPointerException, если в качестве"
-          + " fieldsToUpdate передан null")
+      "prepareFieldsToUpdate(Collection<String>) бросает NullPointerException, если в качестве "
+          + "fieldsToUpdate передан null")
   void prepareFieldsToUpdate_fieldsToUpdateIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(null))
@@ -67,9 +67,9 @@ class SqlUtilsTest {
 
   @Test
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если передана"
-          + " пустая коллекция полей")
-  void prepareFieldsToUpdate_emptyFieldsToUpdate_throwsIllegalArgumentException() {
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если передана "
+          + "пустая коллекция полей")
+  void prepareFieldsToUpdate_fieldsToUpdateAreEmpty_throwsIllegalArgumentException() {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of()))
         .withMessage("Collection 'fieldsToUpdate' is empty");
@@ -77,8 +77,8 @@ class SqlUtilsTest {
 
   @Test
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если коллекция"
-          + " полей содержит null")
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если коллекция "
+          + "полей содержит null")
   void prepareFieldsToUpdate_fieldsToUpdateContainsNull_throwsIllegalArgumentException() {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(Arrays.asList("name", null)))
@@ -100,8 +100,8 @@ class SqlUtilsTest {
         "Key"
       })
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если передано"
-          + " некорректное название поля")
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если передано "
+          + "некорректное название поля")
   void prepareFieldsToUpdate_invalidFieldName_throwsIllegalArgumentException(String fieldName) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
@@ -110,8 +110,8 @@ class SqlUtilsTest {
 
   @Test
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название"
-          + " поля длиннее 63 символов")
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название "
+          + "поля длиннее 63 символов")
   void prepareFieldsToUpdate_tooLongFieldName_throwsIllegalArgumentException() {
     String fieldName = "a".repeat(64);
     assertThatIllegalArgumentException()
@@ -122,9 +122,9 @@ class SqlUtilsTest {
   @ParameterizedTest
   @ValueSource(strings = {"order", "user", "group", "ORDER", "User", "left", "current_user"})
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название"
-          + " поля является зарезервированным ключевым словом SQL")
-  void prepareFieldsToUpdate_reservedKeyword_throwsIllegalArgumentException(String fieldName) {
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если название "
+          + "поля является зарезервированным ключевым словом SQL")
+  void prepareFieldsToUpdate_keywordIsReserved_throwsIllegalArgumentException(String fieldName) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
         .withMessage("Field name '%s' is a reserved postgres keyword", fieldName);
@@ -133,9 +133,9 @@ class SqlUtilsTest {
   @ParameterizedTest
   @MethodSource("fieldsToUpdateWithDuplicates")
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если среди"
-          + " полей есть дубликаты без учёта регистра")
-  void prepareFieldsToUpdate_duplicateFields_throwsIllegalArgumentException(
+      "prepareFieldsToUpdate(Collection<String>) бросает IllegalArgumentException, если среди "
+          + "полей есть дубликаты без учёта регистра")
+  void prepareFieldsToUpdate_fieldsAreDuplicated_throwsIllegalArgumentException(
       List<String> fieldsToUpdate) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(fieldsToUpdate))
@@ -144,8 +144,8 @@ class SqlUtilsTest {
 
   @Test
   @DisplayName(
-      "prepareFieldsToUpdate(Collection<String>) проверяет формат названий полей раньше, чем"
-          + " наличие дубликатов")
+      "prepareFieldsToUpdate(Collection<String>) проверяет формат названий полей раньше, чем "
+          + "наличие дубликатов")
   void prepareFieldsToUpdate_duplicateInvalidFields_reportsInvalidFieldName() {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("bad-name", "bad-name")))

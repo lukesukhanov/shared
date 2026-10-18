@@ -19,7 +19,7 @@ class HashUtilsTest {
     "'test', 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
   })
   @DisplayName("getSha256Hash(String) возвращает корректный хеш")
-  void getSha256Hash_returnsCorrectHash(String string, String expectedHash) {
+  void getSha256Hash_inputIsValid_returnsCorrectHash(String string, String expectedHash) {
     assertThat(HashUtils.getSha256Hash(string)).isEqualTo(expectedHash);
   }
 
@@ -47,7 +47,8 @@ class HashUtilsTest {
 
   @Test
   @DisplayName(
-      "getSha256HashBase64UrlWithoutPadding(String) бросает NullPointerException, если в качестве string"
+      "getSha256HashBase64UrlWithoutPadding(String) бросает NullPointerException, если "
+          + "в качестве string"
           + " передан null")
   void getSha256HashBase64UrlWithoutPadding_stringIsNull_throwsNullPointerException() {
     assertThatNullPointerException()

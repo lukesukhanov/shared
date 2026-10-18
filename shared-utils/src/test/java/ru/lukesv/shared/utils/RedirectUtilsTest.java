@@ -44,7 +44,7 @@ class RedirectUtilsTest {
   @ParameterizedTest
   @MethodSource("allowedRedirectUris")
   @DisplayName("getHtmlForRedirect(String) возвращает HTML с редиректом на указанный URI")
-  void getHtmlForRedirect_allowedUri_returnsHtmlWithRedirect(String redirectUri) {
+  void getHtmlForRedirect_uriIsAllowed_returnsHtmlWithRedirect(String redirectUri) {
     assertThat(RedirectUtils.getHtmlForRedirect(redirectUri))
         .startsWith("<!DOCTYPE HTML>")
         .contains("<meta http-equiv=\"refresh\" content=\"0; url=" + redirectUri + "\" />")
@@ -64,7 +64,7 @@ class RedirectUtilsTest {
   @MethodSource("redirectUrisWithDisallowedScheme")
   @DisplayName(
       "getHtmlForRedirect(String) бросает IllegalArgumentException, если схема URI не разрешена")
-  void getHtmlForRedirect_disallowedScheme_throwsIllegalArgumentException(
+  void getHtmlForRedirect_schemeIsDisallowed_throwsIllegalArgumentException(
       String redirectUri, String scheme) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> RedirectUtils.getHtmlForRedirect(redirectUri))
@@ -74,8 +74,8 @@ class RedirectUtilsTest {
   @ParameterizedTest
   @ValueSource(strings = {"https:example.com", "https:///path", "https://my_host.example/path"})
   @DisplayName(
-      "getHtmlForRedirect(String) бросает IllegalArgumentException, если URI не иерархический или"
-          + " не содержит хост")
+      "getHtmlForRedirect(String) бросает IllegalArgumentException, если URI не иерархический или "
+          + "не содержит хост")
   void getHtmlForRedirect_opaqueUriOrUriWithoutHost_throwsIllegalArgumentException(
       String redirectUri) {
     assertThatIllegalArgumentException()
@@ -93,7 +93,7 @@ class RedirectUtilsTest {
       })
   @DisplayName(
       "getHtmlForRedirect(String) бросает IllegalArgumentException, если формат URI не корректен")
-  void getHtmlForRedirect_malformedUri_throwsIllegalArgumentException(String redirectUri) {
+  void getHtmlForRedirect_uriIsMalformed_throwsIllegalArgumentException(String redirectUri) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> RedirectUtils.getHtmlForRedirect(redirectUri))
         .withMessage("Incorrect format of redirect URI");
@@ -101,8 +101,8 @@ class RedirectUtilsTest {
 
   @Test
   @DisplayName(
-      "getHtmlForRedirect(String) бросает NullPointerException, если в качестве redirectUri передан"
-          + " null")
+      "getHtmlForRedirect(String) бросает NullPointerException, если в качестве redirectUri "
+          + "передан null")
   void getHtmlForRedirect_redirectUriIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
         .isThrownBy(() -> RedirectUtils.getHtmlForRedirect(null))

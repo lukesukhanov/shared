@@ -41,6 +41,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import ru.lukesv.shared.constants.JwtClaims;
 import ru.lukesv.shared.exceptions.InvalidJwtException;
 
 class JwtUtilsTest {
@@ -117,8 +118,8 @@ class JwtUtilsTest {
         named(
             "срок действия ещё не наступил",
             validClaims().notBeforeTime(Date.from(now.plus(5, ChronoUnit.MINUTES))).build()),
-        named("чужой издатель", validClaims().issuer("https://other.example.com").build()),
-        named("чужая аудитория", validClaims().audience("other-audience").build()),
+        named("чужой издатель", validClaims().issuer("https://other.com").build()),
+        named("чужая аудитория", validClaims().audience("other_audience").build()),
         named("нет клейма iss", validClaims().issuer(null).build()),
         named("нет клейма aud", validClaims().audience((String) null).build()),
         named("нет клейма sub", validClaims().subject(null).build()),
@@ -140,7 +141,6 @@ class JwtUtilsTest {
           exchange.getResponseHeaders().add("Content-Type", "application/json");
           exchange.sendResponseHeaders(200, jwkSet.length);
           try (OutputStream body = exchange.getResponseBody()) {
-
             body.write(jwkSet);
           }
         });
@@ -161,7 +161,8 @@ class JwtUtilsTest {
   @ParameterizedTest
   @MethodSource("nullArgumentsOfCreateSignedJwtProcessor")
   @DisplayName(
-      "createSignedJwtProcessor(String, String, String) бросает NullPointerException, если передан null")
+      "createSignedJwtProcessor(String, String, String) бросает NullPointerException, "
+          + "если передан null")
   void createSignedJwtProcessor_argumentIsNull_throwsNullPointerException(
       String jwkSetUrlAsString,
       String expectedIssuer,
@@ -178,8 +179,8 @@ class JwtUtilsTest {
   @ParameterizedTest
   @ValueSource(strings = {"", "not a url", "/relative/jwks", "unknown://localhost/jwks"})
   @DisplayName(
-      "createSignedJwtProcessor(String, String, String) бросает IllegalArgumentException, если передан некорректный "
-          + "эндпойнт с набором публичных ключей")
+      "createSignedJwtProcessor(String, String, String) бросает IllegalArgumentException, "
+          + "если передан некорректный эндпойнт с набором публичных ключей")
   void createSignedJwtProcessor_jwkSetUrlIsInvalid_throwsIllegalArgumentException(
       String jwkSetUrlAsString) {
     assertThatIllegalArgumentException()
@@ -201,7 +202,8 @@ class JwtUtilsTest {
   @ParameterizedTest
   @MethodSource("invalidClaimsSets")
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если клеймы JWT некорректны")
+      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если клеймы JWT "
+          + "некорректны")
   void validateSignedJwt_claimsAreInvalid_throwsInvalidJwtException(JWTClaimsSet claims)
       throws Exception {
     String signedJwt = sign(claims, signingKey);
@@ -211,7 +213,8 @@ class JwtUtilsTest {
 
   @Test
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT подписан чужим ключом с тем же kid")
+      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT подписан "
+          + "чужим ключом с тем же kid")
   void validateSignedJwt_jwtIsSignedWithForeignKey_throwsInvalidJwtException() throws Exception {
     String signedJwt =
         sign(
@@ -222,7 +225,8 @@ class JwtUtilsTest {
 
   @Test
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT подписан не RS256")
+      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT подписан "
+          + "не RS256")
   void validateSignedJwt_jwtIsSignedWithHs256_throwsInvalidJwtException() throws Exception {
     String signedJwt =
         sign(
@@ -245,7 +249,8 @@ class JwtUtilsTest {
   @ParameterizedTest
   @ValueSource(strings = {"", "not-a-jwt", "a.b.c"})
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT имеет неверный формат")
+      "validateSignedJwt(String, JWTProcessor) бросает InvalidJwtException, если JWT имеет "
+          + "неверный формат")
   void validateSignedJwt_jwtIsMalformed_throwsInvalidJwtException(String signedJwt) {
     assertThatExceptionOfType(InvalidJwtException.class)
         .isThrownBy(() -> JwtUtils.validateSignedJwt(signedJwt, jwtProcessor));
@@ -253,7 +258,8 @@ class JwtUtilsTest {
 
   @Test
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает JOSEException, если набор публичных ключей недоступен")
+      "validateSignedJwt(String, JWTProcessor) бросает JOSEException, если набор публичных "
+          + "ключей недоступен")
   void validateSignedJwt_jwkSetIsUnavailable_throwsJoseException() throws Exception {
     HttpServer stoppedServer =
         HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -268,7 +274,8 @@ class JwtUtilsTest {
 
   @Test
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает NullPointerException, если в качестве signedJwt передан null")
+      "validateSignedJwt(String, JWTProcessor) бросает NullPointerException, если в качестве "
+          + "signedJwt передан null")
   void validateSignedJwt_signedJwtIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
         .isThrownBy(() -> JwtUtils.validateSignedJwt(null, jwtProcessor))
@@ -277,7 +284,8 @@ class JwtUtilsTest {
 
   @Test
   @DisplayName(
-      "validateSignedJwt(String, JWTProcessor) бросает NullPointerException, если в качестве processor передан null")
+      "validateSignedJwt(String, JWTProcessor) бросает NullPointerException, если в качестве "
+          + "processor передан null")
   void validateSignedJwt_processorIsNull_throwsNullPointerException() throws Exception {
     String signedJwt = sign(validClaims().build(), signingKey);
     assertThatNullPointerException()
@@ -344,15 +352,16 @@ class JwtUtilsTest {
   @DisplayName("parseStringClaimUnverified(String, String) возвращает текстовый клейм")
   void parseStringClaimUnverified_claimIsPresent_returnsIt() throws Exception {
     String signedJwt = sign(validClaims().build(), signingKey);
-    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "sub")).contains(TEST_SUBJECT);
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, JwtClaims.SUB))
+        .contains(TEST_SUBJECT);
   }
 
   @Test
   @DisplayName(
-      "parseStringClaimUnverified(String, String) возвращает пустой Optional, если клейма " + "нет")
+      "parseStringClaimUnverified(String, String) возвращает пустой Optional, если клейма нет")
   void parseStringClaimUnverified_claimIsAbsent_returnsEmpty() throws Exception {
     String signedJwt = sign(validClaims().build(), signingKey);
-    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "nonce")).isEmpty();
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, JwtClaims.NONCE)).isEmpty();
   }
 
   @Test
@@ -365,7 +374,8 @@ class JwtUtilsTest {
                 .expirationTime(Date.from(Instant.now().minus(5, ChronoUnit.MINUTES)))
                 .build(),
             new RSAKeyGenerator(2048).keyID("foreign-key").generate());
-    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, "sub")).contains(TEST_SUBJECT);
+    assertThat(JwtUtils.parseStringClaimUnverified(signedJwt, JwtClaims.SUB))
+        .contains(TEST_SUBJECT);
   }
 
   @Test
@@ -387,7 +397,7 @@ class JwtUtilsTest {
           + "имеет неверный формат")
   void parseStringClaimUnverified_jwtIsMalformed_throwsIllegalArgumentException(String signedJwt) {
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, "sub"))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, JwtClaims.SUB))
         .withMessage("Failed to get claim 'sub' from signed JWT");
   }
 
@@ -397,7 +407,7 @@ class JwtUtilsTest {
           + "качестве signedJwt передан null")
   void parseStringClaimUnverified_signedJwtIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
-        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(null, "sub"))
+        .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(null, JwtClaims.SUB))
         .withMessage("signedJwt");
   }
 

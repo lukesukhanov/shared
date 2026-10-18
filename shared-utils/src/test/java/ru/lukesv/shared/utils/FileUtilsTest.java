@@ -176,7 +176,8 @@ class FileUtilsTest {
   @ParameterizedTest
   @MethodSource("fileNamesEmptyAfterSanitizing")
   @DisplayName(
-      "sanitizeFileName(String) возвращает имя по умолчанию, если после очистки от имени ничего не осталось")
+      "sanitizeFileName(String) возвращает имя по умолчанию, если после очистки от имени ничего "
+          + "не осталось")
   void sanitizeFileName_fileNameIsEmptyAfterSanitizing_returnsDefaultFileName(String rawFileName) {
     assertThat(FileUtils.sanitizeFileName(rawFileName)).isEqualTo("file");
   }
@@ -193,7 +194,8 @@ class FileUtilsTest {
 
   @Test
   @DisplayName(
-      "sanitizeFileName(String) бросает NullPointerException, если в качестве rawFileName передан null")
+      "sanitizeFileName(String) бросает NullPointerException, если в качестве rawFileName "
+          + "передан null")
   void sanitizeFileName_rawFileNameIsNull_throwsNullPointerException() {
     assertThatNullPointerException()
         .isThrownBy(() -> FileUtils.sanitizeFileName(null))

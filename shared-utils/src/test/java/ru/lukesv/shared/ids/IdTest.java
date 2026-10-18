@@ -5,10 +5,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class IdTest {
+  // region Tests
 
   @Test
   @DisplayName("equals(Object) и hashCode() соблюдают контракт")
   void equalsAndHashCode_contractFulfilled() {
     EqualsVerifier.forClass(Id.class).withRedefinedSubclass(UserId.class).verify();
   }
+
+  // endregion
 }
