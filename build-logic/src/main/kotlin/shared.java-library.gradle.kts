@@ -9,6 +9,8 @@ plugins {
     id("net.ltgt.errorprone")
 }
 
+val libs = the<VersionCatalogsExtension>().named("libs")
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -25,7 +27,7 @@ tasks.withType<JavaCompile>().configureEach {
     }
 }
 
-tasks.named<JavaCompile>("compileTestJava") {
+tasks.compileTestJava {
     options.errorprone.disable("NullAway")
 }
 
@@ -48,8 +50,6 @@ publishing {
         }
     }
 }
-
-val libs = the<VersionCatalogsExtension>().named("libs")
 
 spotless {
     java {
