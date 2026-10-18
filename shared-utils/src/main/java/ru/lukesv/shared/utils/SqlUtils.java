@@ -29,8 +29,8 @@ public final class SqlUtils {
    * @throws NullPointerException Если в качестве {@code fieldsToUpdate} передан {@code null}.
    * @throws IllegalArgumentException Если передана пустая коллекция полей.
    * @throws IllegalArgumentException Если переданная коллекция полей содержит {@code null}.
-   * @throws IllegalArgumentException Если среди переданных полей есть дубликаты.
    * @throws IllegalArgumentException Если передано некорректное название поля.
+   * @throws IllegalArgumentException Если среди переданных полей есть дубликаты.
    */
   public static String prepareFieldsToUpdate(Collection<String> fieldsToUpdate) {
     Objects.requireNonNull(fieldsToUpdate, "fieldsToUpdate");
@@ -40,6 +40,12 @@ public final class SqlUtils {
     if (fieldsToUpdate.stream().anyMatch(Objects::isNull)) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains null");
     }
+    for (String fieldToUpdateInLowerCase : fieldsToUpdate) {
+      if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdateInLowerCase).matches()) {
+        throw new IllegalArgumentException(
+            "Field name '%s' is not a valid field name".formatted(fieldToUpdateInLowerCase));
+      }
+    }
     List<String> fieldsToUpdateInLowerCase =
         fieldsToUpdate.stream().map((String field) -> field.toLowerCase(Locale.ROOT)).toList();
     if (Set.copyOf(fieldsToUpdateInLowerCase).size() != fieldsToUpdateInLowerCase.size()) {
@@ -47,10 +53,6 @@ public final class SqlUtils {
     }
     StringBuilder fieldsToUpdateString = new StringBuilder();
     for (String fieldToUpdateInLowerCase : fieldsToUpdate) {
-      if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdateInLowerCase).matches()) {
-        throw new IllegalArgumentException(
-            "Field name '%s' is not a valid field name".formatted(fieldToUpdateInLowerCase));
-      }
       fieldsToUpdateString.append(fieldToUpdateInLowerCase);
       fieldsToUpdateString.append(" = :");
       fieldsToUpdateString.append(fieldToUpdateInLowerCase);
