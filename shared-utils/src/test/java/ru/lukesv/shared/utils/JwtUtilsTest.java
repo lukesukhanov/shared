@@ -104,7 +104,7 @@ class JwtUtilsTest {
 
   private static Stream<Arguments> nullArgumentsOfCreateSignedJwtProcessor() {
     return Stream.of(
-        arguments(null, TEST_ISSUER, TEST_AUDIENCE, "jwkSetUrlAsString"),
+        arguments(null, TEST_ISSUER, TEST_AUDIENCE, "jwkSetUrlString"),
         arguments("http://localhost/jwks", null, TEST_AUDIENCE, "expectedIssuer"),
         arguments("http://localhost/jwks", TEST_ISSUER, null, "expectedAudience"));
   }
@@ -164,7 +164,7 @@ class JwtUtilsTest {
       "createSignedJwtProcessor(String, String, String) бросает NullPointerException, "
           + "если передан null")
   void createSignedJwtProcessor_argumentIsNull_throwsNullPointerException(
-      String jwkSetUrlAsString,
+      String jwkSetUrlString,
       String expectedIssuer,
       String expectedAudience,
       String expectedMessage) {
@@ -172,7 +172,7 @@ class JwtUtilsTest {
         .isThrownBy(
             () ->
                 JwtUtils.createSignedJwtProcessor(
-                    jwkSetUrlAsString, expectedIssuer, expectedAudience))
+                    jwkSetUrlString, expectedIssuer, expectedAudience))
         .withMessage(expectedMessage);
   }
 
@@ -182,10 +182,10 @@ class JwtUtilsTest {
       "createSignedJwtProcessor(String, String, String) бросает IllegalArgumentException, "
           + "если передан некорректный эндпойнт с набором публичных ключей")
   void createSignedJwtProcessor_jwkSetUrlIsInvalid_throwsIllegalArgumentException(
-      String jwkSetUrlAsString) {
+      String jwkSetUrlString) {
     assertThatIllegalArgumentException()
         .isThrownBy(
-            () -> JwtUtils.createSignedJwtProcessor(jwkSetUrlAsString, TEST_ISSUER, TEST_AUDIENCE));
+            () -> JwtUtils.createSignedJwtProcessor(jwkSetUrlString, TEST_ISSUER, TEST_AUDIENCE));
   }
 
   // endregion
