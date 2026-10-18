@@ -11,7 +11,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(libs.version("java").toInt())
     }
     withSourcesJar()
 }
@@ -51,8 +51,12 @@ tasks.compileTestJava {
     options.errorprone.disable("NullAway")
 }
 
-tasks.test {
-    useJUnitPlatform()
+testing {
+    suites {
+        named<JvmTestSuite>("test") {
+            useJUnitJupiter()
+        }
+    }
 }
 
 dependencies {
@@ -62,6 +66,4 @@ dependencies {
     errorprone(libs.library("nullaway"))
     testImplementation(libs.library("assertj-core"))
     testImplementation(libs.library("equalsverifier"))
-    testImplementation(libs.library("junit-jupiter"))
-    testRuntimeOnly(libs.library("junit-platform-launcher"))
 }
