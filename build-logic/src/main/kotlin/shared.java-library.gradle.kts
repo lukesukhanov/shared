@@ -38,10 +38,6 @@ spotless {
     }
 }
 
-lombok {
-    version = libs.version("lombok")
-}
-
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
     options.errorprone {
@@ -62,7 +58,6 @@ tasks.test {
 dependencies {
     api(platform(libs.library("spring-boot-dependencies")))
     api(libs.library("jspecify"))
-    annotationProcessor(platform(libs.library("spring-boot-dependencies")))
     errorprone(libs.library("errorprone-core"))
     errorprone(libs.library("nullaway"))
     testImplementation(libs.library("assertj-core"))
