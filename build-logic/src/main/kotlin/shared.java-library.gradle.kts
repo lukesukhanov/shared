@@ -4,9 +4,9 @@ import net.ltgt.gradle.errorprone.errorprone
 plugins {
     `java-library`
     `maven-publish`
-    id("com.diffplug.spotless")
     id("io.freefair.lombok")
     id("net.ltgt.errorprone")
+    id("shared.spotless")
 }
 
 java {
@@ -35,9 +35,6 @@ publishing {
 spotless {
     java {
         googleJavaFormat(libs.version("google-java-format"))
-    }
-    kotlinGradle {
-        ktlint()
     }
 }
 
