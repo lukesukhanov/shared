@@ -127,7 +127,7 @@ class SqlUtilsTest {
   void prepareFieldsToUpdate_reservedKeyword_throwsIllegalArgumentException(String fieldName) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> SqlUtils.prepareFieldsToUpdate(List.of("valid_name", fieldName)))
-        .withMessage("Field name '%s' is a reserved SQL keyword", fieldName);
+        .withMessage("Field name '%s' is a reserved postgres keyword", fieldName);
   }
 
   @ParameterizedTest
