@@ -20,7 +20,6 @@ class HashUtilsTest {
   })
   @DisplayName("getSha256Hash(String) возвращает корректный хеш")
   void getSha256Hash_returnsCorrectHash(String string, String expectedHash) {
-
     assertThat(HashUtils.getSha256Hash(string)).isEqualTo(expectedHash);
   }
 
@@ -28,7 +27,6 @@ class HashUtilsTest {
   @DisplayName(
       "getSha256Hash(String) бросает NullPointerException, если в качестве string передан null")
   void getSha256Hash_stringIsNull_throwsNullPointerException() {
-
     assertThatNullPointerException()
         .isThrownBy(() -> HashUtils.getSha256Hash(null))
         .withMessage("string");
@@ -44,7 +42,6 @@ class HashUtilsTest {
   })
   @DisplayName("getSha256HashBase64UrlWithoutPadding(String) возвращает корректный хеш")
   void getSha256HashBase64UrlWithoutPadding_returnsCorrectHash(String string, String expectedHash) {
-
     assertThat(HashUtils.getSha256HashBase64UrlWithoutPadding(string)).isEqualTo(expectedHash);
   }
 
@@ -53,7 +50,6 @@ class HashUtilsTest {
       "getSha256HashBase64UrlWithoutPadding(String) бросает NullPointerException, если в качестве string"
           + " передан null")
   void getSha256HashBase64UrlWithoutPadding_stringIsNull_throwsNullPointerException() {
-
     assertThatNullPointerException()
         .isThrownBy(() -> HashUtils.getSha256HashBase64UrlWithoutPadding(null))
         .withMessage("string");
@@ -65,18 +61,14 @@ class HashUtilsTest {
   @Test
   @DisplayName("createSha256MessageDigest() возвращает корректный SHA-256 дайджест сообщения")
   void createSha256MessageDigest_returnsCorrectDigest() {
-
     MessageDigest messageDigest = HashUtils.createSha256MessageDigest();
-
     assertThat(messageDigest.getAlgorithm()).isEqualTo("SHA-256");
-
     assertThat(messageDigest.getDigestLength()).isEqualTo(32);
   }
 
   @Test
   @DisplayName("createSha256MessageDigest() при каждом вызове возвращает новый экземпляр")
   void createSha256MessageDigest_returnsNewInstanceEachTime() {
-
     assertThat(HashUtils.createSha256MessageDigest())
         .isNotSameAs(HashUtils.createSha256MessageDigest());
   }
