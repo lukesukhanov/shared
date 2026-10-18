@@ -56,8 +56,8 @@ tasks.test {
 }
 
 dependencies {
-    api(platform(libs.library("spring-boot-dependencies")))
     api(libs.library("jspecify"))
+    implementation(platform(libs.library("spring-boot-dependencies")))
     errorprone(libs.library("errorprone-core"))
     errorprone(libs.library("nullaway"))
     testImplementation(libs.library("assertj-core"))
