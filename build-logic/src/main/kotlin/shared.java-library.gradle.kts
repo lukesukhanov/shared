@@ -65,13 +65,13 @@ tasks.test {
 }
 
 dependencies {
-    annotationProcessor(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api(platform(libs.findLibrary("spring-boot-dependencies").get()))
     api(libs.findLibrary("jspecify").get())
+    annotationProcessor(platform(libs.findLibrary("spring-boot-dependencies").get()))
     errorprone(libs.findLibrary("errorprone-core").get())
     errorprone(libs.findLibrary("nullaway").get())
-    testImplementation(libs.findLibrary("equalsverifier").get())
     testImplementation(libs.findLibrary("assertj-core").get())
+    testImplementation(libs.findLibrary("equalsverifier").get())
     testImplementation(libs.findLibrary("junit-jupiter").get())
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }

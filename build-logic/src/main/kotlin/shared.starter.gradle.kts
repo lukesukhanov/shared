@@ -5,7 +5,7 @@ plugins {
 val libs = the<VersionCatalogsExtension>().named("libs")
 
 dependencies {
+    api(libs.findLibrary("spring-boot-starter").get())
     annotationProcessor(libs.findLibrary("spring-boot-autoconfigure-processor").get())
     annotationProcessor(libs.findLibrary("spring-boot-configuration-processor").get())
-    api(libs.findLibrary("spring-boot-starter").get())
 }
