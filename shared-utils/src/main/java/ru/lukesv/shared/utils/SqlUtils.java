@@ -40,10 +40,10 @@ public final class SqlUtils {
     if (fieldsToUpdate.stream().anyMatch(Objects::isNull)) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains null");
     }
-    for (String fieldToUpdateInLowerCase : fieldsToUpdate) {
-      if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdateInLowerCase).matches()) {
+    for (String fieldToUpdate : fieldsToUpdate) {
+      if (!ALLOWED_FIELD_NAME_PATTERN.matcher(fieldToUpdate).matches()) {
         throw new IllegalArgumentException(
-            "Field name '%s' is not a valid field name".formatted(fieldToUpdateInLowerCase));
+            "Field name '%s' is not a valid field name".formatted(fieldToUpdate));
       }
     }
     List<String> fieldsToUpdateInLowerCase =
@@ -52,10 +52,10 @@ public final class SqlUtils {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains duplicates");
     }
     StringBuilder fieldsToUpdateString = new StringBuilder();
-    for (String fieldToUpdateInLowerCase : fieldsToUpdate) {
-      fieldsToUpdateString.append(fieldToUpdateInLowerCase);
+    for (String fieldToUpdate : fieldsToUpdate) {
+      fieldsToUpdateString.append(fieldToUpdate);
       fieldsToUpdateString.append(" = :");
-      fieldsToUpdateString.append(fieldToUpdateInLowerCase);
+      fieldsToUpdateString.append(fieldToUpdate);
       fieldsToUpdateString.append(", ");
     }
     fieldsToUpdateString.delete(fieldsToUpdateString.length() - 2, fieldsToUpdateString.length());
