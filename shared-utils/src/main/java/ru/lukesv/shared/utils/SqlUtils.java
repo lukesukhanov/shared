@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -166,15 +167,9 @@ public final class SqlUtils {
     if (Set.copyOf(fieldsToUpdateInLowerCase).size() != fieldsToUpdateInLowerCase.size()) {
       throw new IllegalArgumentException("Collection 'fieldsToUpdate' contains duplicates");
     }
-    StringBuilder fieldsToUpdateString = new StringBuilder();
-    for (String fieldToUpdate : fieldsToUpdate) {
-      fieldsToUpdateString.append(fieldToUpdate);
-      fieldsToUpdateString.append(" = :");
-      fieldsToUpdateString.append(fieldToUpdate);
-      fieldsToUpdateString.append(", ");
-    }
-    fieldsToUpdateString.delete(fieldsToUpdateString.length() - 2, fieldsToUpdateString.length());
-    return fieldsToUpdateString.toString();
+    return fieldsToUpdate.stream()
+        .map((String field) -> field + " = :" + field)
+        .collect(Collectors.joining(", "));
   }
 
   // endregion
