@@ -1,76 +1,116 @@
 package ru.lukesv.shared.starters.security.configs;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.ManagementWebSecurityAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.web.OAuth2ResourceServerWebSecurityAutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpStatus;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.ExceptionHandlingConfigurer;
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
-/**
- * Конфигурация сервера ресурсов OAuth.
- */
-@Configuration(proxyBeanMethods = false)
+/** Конфигурация сервера ресурсов OAuth. */
+@AutoConfiguration(
+    after = OAuth2ResourceServerAutoConfiguration.class,
+    before = {
+      ManagementWebSecurityAutoConfiguration.class,
+      OAuth2ResourceServerWebSecurityAutoConfiguration.class,
+      ServletWebSecurityAutoConfiguration.class
+    })
 class OAuthResourceServerConfig {
-    //region Constants
+  // region Constants
 
-    /**
-     * Ответ 401 для случая неуспешной аутентификации.
-     */
-    private static final AuthenticationEntryPoint UNAUTHORIZED_AUTHENTICATION_ENTRY_POINT =
-        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
+  /** Ответ для случая неуспешной аутентификации по bearer токену. */
+  private static final AuthenticationEntryPoint BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT =
+      new BearerTokenAuthenticationEntryPoint();
 
-    //endregion
-    //region Configs
+  // endregion
+  // region Configs
 
-    /**
-     * Цепочка фильтров безопасности для http запросов.
-     *
-     * @param httpSecurity Конфигуратор фильтров безопасности.
-     *
-     * @return Цепочка фильтров безопасности для http запросов.
-     */
-    @Bean
-    @Order(Integer.MAX_VALUE - 1)
-    SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
-
-        return httpSecurity
-            .securityMatcher("/api/**")
-            .securityContext(AbstractHttpConfigurer::disable)
-            .servletApi(AbstractHttpConfigurer::disable)
-            .headers(Customizer.withDefaults())
-            .cors(AbstractHttpConfigurer::disable)
-            .csrf(AbstractHttpConfigurer::disable)
-            .logout(AbstractHttpConfigurer::disable)
-            .httpBasic(AbstractHttpConfigurer::disable)
-            .formLogin(AbstractHttpConfigurer::disable)
-            .oauth2ResourceServer((OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
+  /**
+   * Конфигурация цепочки фильтров безопасности для http запросов.
+   *
+   * <p>Хранение security context отключено, поэтому асинхронные типы ответа не поддерживаются.
+   *
+   * @param httpSecurity Конфигуратор фильтров безопасности.
+   * @return Цепочка фильтров безопасности для http запросов.
+   */
+  @Bean
+  @ConditionalOnMissingBean(name = "apiRequestsSecurityFilterChain")
+  SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
+    return httpSecurity
+        .securityMatcher("/api/**")
+        .securityContext(AbstractHttpConfigurer::disable)
+        .servletApi(AbstractHttpConfigurer::disable)
+        .headers(Customizer.withDefaults())
+        .cors(AbstractHttpConfigurer::disable)
+        .csrf(AbstractHttpConfigurer::disable)
+        .logout(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable)
+        .formLogin(AbstractHttpConfigurer::disable)
+        .oauth2ResourceServer(
+            (OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
                 configurer
                     .jwt(Customizer.withDefaults())
-                    .authenticationEntryPoint(UNAUTHORIZED_AUTHENTICATION_ENTRY_POINT)
-            )
-            .requestCache(AbstractHttpConfigurer::disable)
-            .anonymous(AbstractHttpConfigurer::disable)
-            .sessionManagement(AbstractHttpConfigurer::disable)
-            .exceptionHandling((ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
-                configurer
-                    .authenticationEntryPoint(UNAUTHORIZED_AUTHENTICATION_ENTRY_POINT)
-            )
-            .authorizeHttpRequests(
-                (AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry configurer) ->
-                    configurer
-                        .anyRequest()
-                        .authenticated()
-            )
-            .build();
-    }
+                    .authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
+        .requestCache(AbstractHttpConfigurer::disable)
+        .anonymous(AbstractHttpConfigurer::disable)
+        .sessionManagement(AbstractHttpConfigurer::disable)
+        .exceptionHandling(
+            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
+                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
+        .authorizeHttpRequests(
+            (AuthorizeHttpRequestsConfigurer<HttpSecurity>
+                        .AuthorizationManagerRequestMatcherRegistry
+                    configurer) -> configurer.anyRequest().authenticated())
+        .build();
+  }
 
-    //endregion
+  /**
+   * Конфигурация цепочки фильтров безопасности для остальных запросов.
+   *
+   * @param httpSecurity Конфигуратор фильтров безопасности.
+   * @return Цепочка фильтров безопасности для http запросов.
+   */
+  @Bean
+  @ConditionalOnMissingBean(name = "anyRequestsSecurityFilterChain")
+  @DependsOn("apiRequestsSecurityFilterChain")
+  SecurityFilterChain anyRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
+    return httpSecurity
+        .securityContext(AbstractHttpConfigurer::disable)
+        .servletApi(AbstractHttpConfigurer::disable)
+        .headers(Customizer.withDefaults())
+        .cors(AbstractHttpConfigurer::disable)
+        .csrf(AbstractHttpConfigurer::disable)
+        .logout(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable)
+        .formLogin(AbstractHttpConfigurer::disable)
+        .oauth2ResourceServer(
+            (OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
+                configurer
+                    .jwt(Customizer.withDefaults())
+                    .authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
+        .requestCache(AbstractHttpConfigurer::disable)
+        .anonymous(AbstractHttpConfigurer::disable)
+        .sessionManagement(AbstractHttpConfigurer::disable)
+        .exceptionHandling(
+            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
+                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
+        .authorizeHttpRequests(
+            (AuthorizeHttpRequestsConfigurer<HttpSecurity>
+                        .AuthorizationManagerRequestMatcherRegistry
+                    configurer) -> configurer.anyRequest().denyAll())
+        .build();
+  }
+
+  // endregion
 }
