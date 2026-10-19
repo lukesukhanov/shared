@@ -7,4 +7,4 @@ spring:
       # Настройки ожидаемого access токена.
       jwt:
         # Ожидаемый URI сервера авторизации, выпустившего access токен.
-        issuer-uri: http://127.0.0.1:8080/realms/lukesv
+        issuer-uri: http://127.0.0.1:8080/realms/<realm>
