@@ -36,6 +36,33 @@ class OAuthResourceServerConfig {
       new BearerTokenAuthenticationEntryPoint();
 
   // endregion
+  // region Private static
+
+  /**
+   * Общая stateless конфигурация цепочки для bearer токенов.
+   *
+   * @param httpSecurity Конфигуратор фильтров безопасности.
+   * @return Настроенный конфигуратор фильтров безопасности.
+   */
+  private static HttpSecurity configureStateless(HttpSecurity httpSecurity) {
+    return httpSecurity
+        .securityContext(AbstractHttpConfigurer::disable)
+        .servletApi(AbstractHttpConfigurer::disable)
+        .headers(Customizer.withDefaults())
+        .cors(AbstractHttpConfigurer::disable)
+        .csrf(AbstractHttpConfigurer::disable)
+        .logout(AbstractHttpConfigurer::disable)
+        .httpBasic(AbstractHttpConfigurer::disable)
+        .formLogin(AbstractHttpConfigurer::disable)
+        .requestCache(AbstractHttpConfigurer::disable)
+        .anonymous(AbstractHttpConfigurer::disable)
+        .sessionManagement(AbstractHttpConfigurer::disable)
+        .exceptionHandling(
+            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
+                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT));
+  }
+
+  // endregion
   // region Configs
 
   /**
@@ -50,27 +77,13 @@ class OAuthResourceServerConfig {
   @ConditionalOnMissingBean(name = "apiRequestsSecurityFilterChain")
   @Order(Ordered.LOWEST_PRECEDENCE - 100)
   SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
-    return httpSecurity
+    return configureStateless(httpSecurity)
         .securityMatcher("/api/**")
-        .securityContext(AbstractHttpConfigurer::disable)
-        .servletApi(AbstractHttpConfigurer::disable)
-        .headers(Customizer.withDefaults())
-        .cors(AbstractHttpConfigurer::disable)
-        .csrf(AbstractHttpConfigurer::disable)
-        .logout(AbstractHttpConfigurer::disable)
-        .httpBasic(AbstractHttpConfigurer::disable)
-        .formLogin(AbstractHttpConfigurer::disable)
         .oauth2ResourceServer(
             (OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
                 configurer
                     .jwt(Customizer.withDefaults())
                     .authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
-        .requestCache(AbstractHttpConfigurer::disable)
-        .anonymous(AbstractHttpConfigurer::disable)
-        .sessionManagement(AbstractHttpConfigurer::disable)
-        .exceptionHandling(
-            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
-                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
         .authorizeHttpRequests(
             (AuthorizeHttpRequestsConfigurer<HttpSecurity>
                         .AuthorizationManagerRequestMatcherRegistry
@@ -88,22 +101,8 @@ class OAuthResourceServerConfig {
   @ConditionalOnMissingBean(name = "anyRequestsSecurityFilterChain")
   @Order
   SecurityFilterChain anyRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
-    return httpSecurity
-        .securityContext(AbstractHttpConfigurer::disable)
-        .servletApi(AbstractHttpConfigurer::disable)
-        .headers(Customizer.withDefaults())
-        .cors(AbstractHttpConfigurer::disable)
-        .csrf(AbstractHttpConfigurer::disable)
-        .logout(AbstractHttpConfigurer::disable)
-        .httpBasic(AbstractHttpConfigurer::disable)
-        .formLogin(AbstractHttpConfigurer::disable)
+    return configureStateless(httpSecurity)
         .oauth2ResourceServer(AbstractHttpConfigurer::disable)
-        .requestCache(AbstractHttpConfigurer::disable)
-        .anonymous(AbstractHttpConfigurer::disable)
-        .sessionManagement(AbstractHttpConfigurer::disable)
-        .exceptionHandling(
-            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
-                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
         .authorizeHttpRequests(
             (AuthorizeHttpRequestsConfigurer<HttpSecurity>
                         .AuthorizationManagerRequestMatcherRegistry
