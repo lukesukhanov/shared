@@ -79,40 +79,6 @@ class OAuthResourceServerConfig {
   }
 
   /**
-   * Конфигурация цепочки фильтров безопасности для запросов с ошибкой.
-   *
-   * @param httpSecurity Конфигуратор фильтров безопасности.
-   * @return Цепочка фильтров безопасности для http запросов.
-   */
-  @Bean
-  @ConditionalOnMissingBean(name = "errorRequestsSecurityFilterChain")
-  @Order(Ordered.LOWEST_PRECEDENCE - 50)
-  SecurityFilterChain errorRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
-    return httpSecurity
-        .securityContext(AbstractHttpConfigurer::disable)
-        .servletApi(AbstractHttpConfigurer::disable)
-        .headers(Customizer.withDefaults())
-        .cors(AbstractHttpConfigurer::disable)
-        .csrf(AbstractHttpConfigurer::disable)
-        .logout(AbstractHttpConfigurer::disable)
-        .httpBasic(AbstractHttpConfigurer::disable)
-        .formLogin(AbstractHttpConfigurer::disable)
-        .oauth2ResourceServer(AbstractHttpConfigurer::disable)
-        .requestCache(AbstractHttpConfigurer::disable)
-        .anonymous(AbstractHttpConfigurer::disable)
-        .sessionManagement(AbstractHttpConfigurer::disable)
-        .exceptionHandling(
-            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
-                configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
-        .authorizeHttpRequests(
-            (AuthorizeHttpRequestsConfigurer<HttpSecurity>
-                        .AuthorizationManagerRequestMatcherRegistry
-                    configurer) ->
-                configurer.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll())
-        .build();
-  }
-
-  /**
    * Конфигурация цепочки фильтров безопасности для остальных запросов.
    *
    * @param httpSecurity Конфигуратор фильтров безопасности.
