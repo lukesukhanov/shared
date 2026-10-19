@@ -7,7 +7,8 @@ import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSec
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.web.OAuth2ResourceServerWebSecurityAutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.DependsOn;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -46,6 +47,7 @@ class OAuthResourceServerConfig {
    */
   @Bean
   @ConditionalOnMissingBean(name = "apiRequestsSecurityFilterChain")
+  @Order(Ordered.LOWEST_PRECEDENCE - 100)
   SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return httpSecurity
         .securityMatcher("/api/**")
@@ -83,7 +85,7 @@ class OAuthResourceServerConfig {
    */
   @Bean
   @ConditionalOnMissingBean(name = "anyRequestsSecurityFilterChain")
-  @DependsOn("apiRequestsSecurityFilterChain")
+  @Order
   SecurityFilterChain anyRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return httpSecurity
         .securityContext(AbstractHttpConfigurer::disable)
@@ -94,11 +96,7 @@ class OAuthResourceServerConfig {
         .logout(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
-        .oauth2ResourceServer(
-            (OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
-                configurer
-                    .jwt(Customizer.withDefaults())
-                    .authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
+        .oauth2ResourceServer(AbstractHttpConfigurer::disable)
         .requestCache(AbstractHttpConfigurer::disable)
         .anonymous(AbstractHttpConfigurer::disable)
         .sessionManagement(AbstractHttpConfigurer::disable)
