@@ -32,11 +32,19 @@ class OAuthResourceServerConfig {
   private static final AuthenticationEntryPoint BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT =
       new BearerTokenAuthenticationEntryPoint();
 
+  /** Имя бина цепочки фильтров безопасности для API запросов. */
+  private static final String API_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME =
+      "apiRequestsSecurityFilterChain";
+
+  /** Имя бина цепочки фильтров безопасности для остальных запросов. */
+  private static final String ANY_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME =
+      "anyRequestsSecurityFilterChain";
+
   // endregion
   // region Private static
 
   /**
-   * Настраивает общую stateless цепочку для bearer токенов.
+   * Применяет общие настройки stateless цепочек для bearer токенов.
    *
    * @param httpSecurity Конфигуратор фильтров безопасности.
    * @return Настроенный конфигуратор фильтров безопасности.
@@ -69,8 +77,8 @@ class OAuthResourceServerConfig {
    * @param httpSecurity Конфигуратор фильтров безопасности.
    * @return Настроенная цепочка фильтров безопасности для API запросов.
    */
-  @Bean("apiRequestsSecurityFilterChain")
-  @ConditionalOnMissingBean(name = "apiRequestsSecurityFilterChain")
+  @Bean(API_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME)
+  @ConditionalOnMissingBean(name = API_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME)
   @Order(Ordered.LOWEST_PRECEDENCE - 100)
   SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return configureStateless(httpSecurity)
@@ -90,9 +98,9 @@ class OAuthResourceServerConfig {
    * @param httpSecurity Конфигуратор фильтров безопасности.
    * @return Настроенная цепочка фильтров безопасности для остальных запросов.
    */
-  @Bean("anyRequestsSecurityFilterChain")
-  @ConditionalOnMissingBean(name = "anyRequestsSecurityFilterChain")
-  @Order
+  @Bean(ANY_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME)
+  @ConditionalOnMissingBean(name = ANY_REQUESTS_SECURITY_FILTER_CHAIN_BEAN_NAME)
+  @Order(Ordered.LOWEST_PRECEDENCE)
   SecurityFilterChain anyRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return configureStateless(httpSecurity)
         .oauth2ResourceServer(AbstractHttpConfigurer::disable)
