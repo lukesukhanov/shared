@@ -1,4 +1,4 @@
-package ru.lukesv.shared.starters.security.configs;
+package ru.lukesv.shared.starters.oauthresourceserver.configs;
 
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -13,9 +13,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
-import org.springframework.security.config.annotation.web.configurers.ExceptionHandlingConfigurer;
-import org.springframework.security.config.annotation.web.configurers.oauth2.server.resource.OAuth2ResourceServerConfigurer;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -48,7 +45,6 @@ class OAuthResourceServerConfig {
     return httpSecurity
         .securityContext(AbstractHttpConfigurer::disable)
         .servletApi(AbstractHttpConfigurer::disable)
-        .headers(Customizer.withDefaults())
         .cors(AbstractHttpConfigurer::disable)
         .csrf(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
@@ -58,7 +54,7 @@ class OAuthResourceServerConfig {
         .anonymous(AbstractHttpConfigurer::disable)
         .sessionManagement(AbstractHttpConfigurer::disable)
         .exceptionHandling(
-            (ExceptionHandlingConfigurer<HttpSecurity> configurer) ->
+            configurer ->
                 configurer.authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT));
   }
 
@@ -66,28 +62,25 @@ class OAuthResourceServerConfig {
   // region Configs
 
   /**
-   * Настраивает цепочку фильтров безопасности для http запросов.
+   * Настраивает цепочку фильтров безопасности для API запросов.
    *
    * <p>Хранение security context отключено, поэтому асинхронные типы ответа не поддерживаются.
    *
    * @param httpSecurity Конфигуратор фильтров безопасности.
-   * @return Цепочка фильтров безопасности для http запросов.
+   * @return Настроенная цепочка фильтров безопасности для API запросов.
    */
-  @Bean
+  @Bean("apiRequestsSecurityFilterChain")
   @ConditionalOnMissingBean(name = "apiRequestsSecurityFilterChain")
   @Order(Ordered.LOWEST_PRECEDENCE - 100)
   SecurityFilterChain apiRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return configureStateless(httpSecurity)
         .securityMatcher("/api/**")
         .oauth2ResourceServer(
-            (OAuth2ResourceServerConfigurer<HttpSecurity> configurer) ->
+            configurer ->
                 configurer
                     .jwt(Customizer.withDefaults())
                     .authenticationEntryPoint(BEARER_TOKEN_AUTHENTICATION_ENTRY_POINT))
-        .authorizeHttpRequests(
-            (AuthorizeHttpRequestsConfigurer<HttpSecurity>
-                        .AuthorizationManagerRequestMatcherRegistry
-                    configurer) -> configurer.anyRequest().authenticated())
+        .authorizeHttpRequests(configurer -> configurer.anyRequest().authenticated())
         .build();
   }
 
@@ -95,18 +88,16 @@ class OAuthResourceServerConfig {
    * Настраивает цепочку фильтров безопасности для остальных запросов.
    *
    * @param httpSecurity Конфигуратор фильтров безопасности.
-   * @return Цепочка фильтров безопасности для http запросов.
+   * @return Настроенная цепочка фильтров безопасности для остальных запросов.
    */
-  @Bean
+  @Bean("anyRequestsSecurityFilterChain")
   @ConditionalOnMissingBean(name = "anyRequestsSecurityFilterChain")
   @Order
   SecurityFilterChain anyRequestsSecurityFilterChain(HttpSecurity httpSecurity) {
     return configureStateless(httpSecurity)
         .oauth2ResourceServer(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(
-            (AuthorizeHttpRequestsConfigurer<HttpSecurity>
-                        .AuthorizationManagerRequestMatcherRegistry
-                    configurer) ->
+            configurer ->
                 configurer
                     .dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
