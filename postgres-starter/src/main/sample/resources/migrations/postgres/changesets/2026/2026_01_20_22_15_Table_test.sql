@@ -2,12 +2,10 @@
 --changeset lukesukhanov:2026_01_20_22_15
 
 CREATE TABLE test (
-
     id uuid PRIMARY KEY,
     created_date timestamptz NOT NULL,
     modified_date timestamptz NOT NULL,
     version bigint NOT NULL,
-
     test text NOT NULL
 );
 
@@ -29,14 +27,14 @@ COMMENT ON COLUMN test.version
 COMMENT ON COLUMN test.test
     IS 'test';
 
-CREATE TRIGGER initialize_new_row
+CREATE TRIGGER test_initialize_new_row_trigger
 BEFORE INSERT
 ON test
 FOR EACH ROW
 EXECUTE FUNCTION initialize_new_row();
 
-CREATE TRIGGER actualize_updated_row
+CREATE TRIGGER test_refresh_updated_row_trigger
 BEFORE UPDATE
 ON test
 FOR EACH ROW
-EXECUTE FUNCTION actualize_updated_row();
+EXECUTE FUNCTION refresh_updated_row();

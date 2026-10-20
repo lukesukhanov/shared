@@ -1,7 +1,17 @@
+# Настройки spring.
 spring:
+  # Настройки источника данных.
   datasource:
+    # URL.
     url: jdbc:postgresql://127.0.0.1:5432/<serviceName>
+
+    # Логин.
     username: postgres
+
+    # Пароль.
     password: 12345678
+
+    # Настройки hikari.
     hikari:
+      # Максимальный размер пула соединений.
       maximum-pool-size: 13
