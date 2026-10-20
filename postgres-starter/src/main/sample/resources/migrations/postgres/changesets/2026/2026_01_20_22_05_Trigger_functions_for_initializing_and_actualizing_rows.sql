@@ -1,5 +1,5 @@
 --liquibase formatted sql
---changeset lukesukhanov:2026_01_20_22_05
+--changeset lukesukhanov:2026_01_20_22_05 splitStatements:false
 
 CREATE FUNCTION initialize_new_row()
 RETURNS TRIGGER AS
@@ -20,6 +20,10 @@ CREATE FUNCTION actualize_updated_row()
 RETURNS TRIGGER AS
 $$
     BEGIN
+        IF NEW.id IS DISTINCT FROM OLD.id THEN
+            RAISE EXCEPTION 'Changing id is not allowed';
+        END IF;
+        NEW.created_date = OLD.created_date;
         NEW.modified_date = current_timestamp;
         NEW.version = OLD.version + 1;
         RETURN NEW;
@@ -28,4 +32,4 @@ $$
 LANGUAGE plpgsql;
 
 COMMENT ON FUNCTION actualize_updated_row
-    IS 'Устанавливает modified_date и version для обновлённой записи';
+    IS 'Сохраняет id и created_date, устанавливает modified_date и version для обновлённой записи';

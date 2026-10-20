@@ -33,10 +33,10 @@ CREATE TRIGGER initialize_new_row
 BEFORE INSERT
 ON test
 FOR EACH ROW
-EXECUTE PROCEDURE initialize_new_row();
+EXECUTE FUNCTION initialize_new_row();
 
 CREATE TRIGGER actualize_updated_row
 BEFORE UPDATE
 ON test
 FOR EACH ROW
-EXECUTE PROCEDURE actualize_updated_row();
+EXECUTE FUNCTION actualize_updated_row();

@@ -1,15 +1,7 @@
-# Кастомные общие настройки.
-ru.lukesv.shared:
-  # Настройки postgres.
-  postgres:
-    # URL.
-    jdbc-url: jdbc:postgresql://127.0.0.1:5432/<serviceName>
-
-    # Логин.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/<serviceName>
     username: postgres
-
-    # Пароль.
     password: 12345678
-
-    # Максимальный размер пула соединений hikari.
-    maximum-pool-size: 13
+    hikari:
+      maximum-pool-size: 13
