@@ -8,7 +8,7 @@ ru.lukesv.shared:
     # Порт.
     port: 6379
 
-    # Название БД.
+    # Номер БД.
     database: 0
 
     # Логин.
