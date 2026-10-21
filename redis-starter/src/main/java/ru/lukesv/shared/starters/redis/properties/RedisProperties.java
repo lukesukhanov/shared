@@ -27,9 +27,7 @@ public class RedisProperties {
   private final int port;
 
   /** Номер БД. */
-  @Max(15)
-  @PositiveOrZero
-  private final int database;
+  @PositiveOrZero private final int database;
 
   /** Логин. */
   @NotBlank private final String user;
