@@ -14,6 +14,7 @@ import ru.lukesv.shared.starters.redis.properties.RedisProperties;
 @AutoConfiguration
 @EnableConfigurationProperties(RedisProperties.class)
 class RedisClientConfig {
+  // region Configs
 
   /**
    * Настраивает клиент redis.
@@ -36,4 +37,6 @@ class RedisClientConfig {
         .clientConfig(jedisClientConfig)
         .build();
   }
+
+  // endregion
 }

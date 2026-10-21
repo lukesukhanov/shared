@@ -18,12 +18,12 @@ import org.springframework.validation.annotation.Validated;
 public class RedisProperties {
   // region Fields
 
-  /** Хост БД. */
+  /** Хост. */
   @NotBlank private final String host;
 
-  /** Порт БД. */
-  @Max(65535)
+  /** Порт. */
   @Positive
+  @Max(65535)
   private final int port;
 
   /** Номер БД. */
