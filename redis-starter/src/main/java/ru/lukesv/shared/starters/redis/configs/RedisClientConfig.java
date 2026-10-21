@@ -22,7 +22,7 @@ class RedisClientConfig {
    * @return Настроенный клиент redis.
    */
   @Bean
-  @ConditionalOnMissingBean(RedisClient.class)
+  @ConditionalOnMissingBean
   RedisClient redisClient(RedisProperties redisProperties) {
     JedisClientConfig jedisClientConfig =
         DefaultJedisClientConfig.builder()
