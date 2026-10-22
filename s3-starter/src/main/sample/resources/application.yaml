@@ -1,5 +1,5 @@
 # Кастомные общие настройки.
-ru.lukesv.shared:
+shared:
   # Настройки клиента S3.
   s3:
     # URL сервера S3.
@@ -13,9 +13,6 @@ ru.lukesv.shared:
 
     # Регион.
     region: ${S3_REGION}
-
-    # ???
-    path-style-access: true
 
     # Максимальное время ожидания установки соединения.
     connection-timeout: 5s
