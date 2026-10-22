@@ -4,13 +4,10 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Method;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,12 +18,7 @@ import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.core.DefaultParameterNameDiscoverer;
-import org.springframework.core.MethodParameter;
-import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.core.annotation.MergedAnnotation;
-import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -37,32 +29,19 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.ClassUtils;
-import org.springframework.util.ReflectionUtils;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.MethodValidationException;
-import org.springframework.validation.method.ParameterErrors;
-import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingMatrixVariableException;
 import org.springframework.web.bind.MissingPathVariableException;
-import org.springframework.web.bind.MissingRequestCookieException;
-import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingRequestValueException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.ServletRequestBindingException;
-import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.MatrixVariable;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -95,20 +74,6 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
           "org.springframework.security.access.AccessDeniedException",
           "org.springframework.security.core.AuthenticationException");
 
-  /** Аннотации параметров контроллера, задающие название значения в запросе. */
-  private static final List<Class<? extends Annotation>> REQUEST_VALUE_ANNOTATIONS =
-      List.of(
-          RequestParam.class,
-          PathVariable.class,
-          RequestHeader.class,
-          CookieValue.class,
-          MatrixVariable.class,
-          RequestPart.class);
-
-  /** Источник названий параметров методов из кода. */
-  private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER =
-      new DefaultParameterNameDiscoverer();
-
   // endregion
   // region Dependencies
 
@@ -131,171 +96,6 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     }
 
     return false;
-  }
-
-  /**
-   * Возвращает название значения в запросе, к которому привязан параметр метода контроллера.
-   *
-   * @param parameter Параметр метода контроллера.
-   * @return Название из аннотации параметра, иначе название параметра в коде.
-   */
-  private static String getRequestValueName(MethodParameter parameter) {
-    MergedAnnotations annotations = MergedAnnotations.from(parameter.getParameterAnnotations());
-
-    for (Class<? extends Annotation> annotationType : REQUEST_VALUE_ANNOTATIONS) {
-      MergedAnnotation<? extends Annotation> annotation = annotations.get(annotationType);
-
-      if (annotation.isPresent() && !annotation.getString("name").isEmpty()) {
-        return annotation.getString("name");
-      }
-    }
-
-    String parameterName = parameter.getParameterName();
-    return parameterName != null ? parameterName : "arg" + parameter.getParameterIndex();
-  }
-
-  /**
-   * Создаёт параметр метода, для которого можно получить название из кода.
-   *
-   * @param method Метод.
-   * @param parameterIndex Индекс параметра.
-   * @return Параметр метода.
-   */
-  private static MethodParameter createMethodParameter(Method method, int parameterIndex) {
-    MethodParameter parameter = new MethodParameter(method, parameterIndex);
-    parameter.initParameterNameDiscovery(PARAMETER_NAME_DISCOVERER);
-    return parameter;
-  }
-
-  /**
-   * Возвращает названия значений запроса, к которым привязаны параметры метода контроллера.
-   * Используется для ограничений, проверяющих несколько параметров сразу.
-   *
-   * @param method Метод контроллера.
-   * @return Названия значений запроса.
-   */
-  private static Stream<String> getRequestValueNames(Method method) {
-    return IntStream.range(0, method.getParameterCount())
-        .mapToObj(index -> createMethodParameter(method, index))
-        .filter(
-            parameter ->
-                parameter.hasParameterAnnotation(RequestBody.class)
-                    || REQUEST_VALUE_ANNOTATIONS.stream()
-                        .anyMatch(parameter::hasParameterAnnotation))
-        .map(CustomizedResponseEntityExceptionHandler::getRequestValueName);
-  }
-
-  /**
-   * Возвращает названия некорректных значений из результата валидации параметра.
-   *
-   * @param result Результат валидации параметра метода контроллера.
-   * @return Названия некорректных полей объекта и название значения в запросе, если ограничение
-   *     нарушено объектом целиком или значением, не являющимся объектом.
-   */
-  private static Stream<String> getIncorrectValueNames(ParameterValidationResult result) {
-    String parameterName = getRequestValueName(result.getMethodParameter());
-
-    if (!(result instanceof ParameterErrors errors)) {
-      return Stream.of(parameterName);
-    }
-
-    Stream<String> fieldNames = errors.getFieldErrors().stream().map(FieldError::getField);
-    return errors.hasGlobalErrors() || !errors.hasFieldErrors()
-        ? Stream.concat(fieldNames, Stream.of(parameterName))
-        : fieldNames;
-  }
-
-  /**
-   * Возвращает название значения в запросе для параметра метода из пути нарушения.
-   *
-   * @param violation Нарушение ограничения.
-   * @param methodNode Узел метода.
-   * @param parameterNode Узел параметра.
-   * @return Название из аннотации параметра, иначе название параметра в коде.
-   */
-  private static String getViolatedParameterName(
-      ConstraintViolation<?> violation,
-      Path.@Nullable MethodNode methodNode,
-      Path.ParameterNode parameterNode) {
-    Method method = methodNode != null ? findViolatedMethod(violation, methodNode) : null;
-    return method != null
-        ? getRequestValueName(createMethodParameter(method, parameterNode.getParameterIndex()))
-        : parameterNode.getName();
-  }
-
-  /**
-   * Находит метод, параметры которого нарушили ограничение.
-   *
-   * @param violation Нарушение ограничения.
-   * @param methodNode Узел метода.
-   * @return Метод или {@code null}, если он не найден.
-   */
-  private static @Nullable Method findViolatedMethod(
-      ConstraintViolation<?> violation, Path.MethodNode methodNode) {
-    return ReflectionUtils.findMethod(
-        ClassUtils.getUserClass(violation.getRootBeanClass()),
-        methodNode.getName(),
-        methodNode.getParameterTypes().toArray(Class<?>[]::new));
-  }
-
-  /**
-   * Возвращает пути до некорректных значений без названий методов, чтобы не раскрывать их клиенту.
-   *
-   * @param violation Нарушение ограничения.
-   * @return Путь до поля, если указано поле параметра, иначе название значения в запросе. Для
-   *     ограничений на несколько параметров сразу - названия всех значений запроса метода.
-   */
-  private static Stream<String> getViolationPaths(ConstraintViolation<?> violation) {
-    StringBuilder path = new StringBuilder();
-    Path.MethodNode methodNode = null;
-    String parameterName = null;
-
-    for (Path.Node node : violation.getPropertyPath()) {
-      switch (node.getKind()) {
-        case METHOD -> methodNode = node.as(Path.MethodNode.class);
-        case PARAMETER ->
-            parameterName =
-                getViolatedParameterName(violation, methodNode, node.as(Path.ParameterNode.class));
-        case CROSS_PARAMETER -> {
-          Method method = methodNode != null ? findViolatedMethod(violation, methodNode) : null;
-          return method != null ? getRequestValueNames(method) : Stream.empty();
-        }
-        default -> appendViolationPathNode(path, node);
-      }
-    }
-
-    if (parameterName == null) {
-      return path.isEmpty() ? Stream.empty() : Stream.of(path.toString());
-    }
-
-    if (path.isEmpty() || path.charAt(0) == '[') {
-      return Stream.of(parameterName + path);
-    }
-
-    return Stream.of(path.toString());
-  }
-
-  /**
-   * Добавляет узел пути нарушения к пути до некорректного значения.
-   *
-   * @param path Путь до некорректного значения.
-   * @param node Узел пути нарушения.
-   */
-  private static void appendViolationPathNode(StringBuilder path, Path.Node node) {
-    if (node.isInIterable()) {
-      Object position = node.getIndex() != null ? node.getIndex() : node.getKey();
-      path.append('[').append(position != null ? position : "").append(']');
-    }
-
-    if (node.getKind() != ElementKind.PROPERTY || node.getName() == null) {
-      return;
-    }
-
-    if (!path.isEmpty()) {
-      path.append('.');
-    }
-
-    path.append(node.getName());
   }
 
   /**
@@ -322,34 +122,34 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    * @return Сервисная ошибка.
    */
   private static ServiceErrors getServiceErrorByStatus(HttpStatusCode status) {
-    return switch (status.value()) {
-      case 400 -> ServiceErrors.INCORRECT_REQUEST_PARAMETERS;
-      case 404 -> ServiceErrors.RESOURCE_NOT_FOUND;
-      case 405 -> ServiceErrors.METHOD_NOT_SUPPORTED;
-      case 406 -> ServiceErrors.MEDIA_TYPE_NOT_ACCEPTABLE;
-      case 413 -> ServiceErrors.PAYLOAD_TOO_LARGE;
-      case 415 -> ServiceErrors.MEDIA_TYPE_NOT_SUPPORTED;
-      case 503 -> ServiceErrors.SERVICE_UNAVAILABLE;
-      default ->
-          status.is5xxServerError()
-              ? ServiceErrors.INTERNAL_SERVICE_ERROR
-              : ServiceErrors.REQUEST_REJECTED;
+    HttpStatus httpStatus = HttpStatus.resolve(status.value());
+
+    if (httpStatus == null) {
+      return getDefaultServiceError(status);
+    }
+
+    return switch (httpStatus) {
+      case BAD_REQUEST -> ServiceErrors.INCORRECT_REQUEST_PARAMETERS;
+      case NOT_FOUND -> ServiceErrors.RESOURCE_NOT_FOUND;
+      case METHOD_NOT_ALLOWED -> ServiceErrors.METHOD_NOT_SUPPORTED;
+      case NOT_ACCEPTABLE -> ServiceErrors.MEDIA_TYPE_NOT_ACCEPTABLE;
+      case CONTENT_TOO_LARGE -> ServiceErrors.PAYLOAD_TOO_LARGE;
+      case UNSUPPORTED_MEDIA_TYPE -> ServiceErrors.MEDIA_TYPE_NOT_SUPPORTED;
+      case SERVICE_UNAVAILABLE -> ServiceErrors.SERVICE_UNAVAILABLE;
+      default -> getDefaultServiceError(status);
     };
   }
 
   /**
-   * Возвращает название отсутствующего значения запроса.
+   * Возвращает сервисную ошибку для кода ответа, у которого нет своей ошибки.
    *
-   * @param e Исключение об отсутствующем значении.
-   * @return Название значения или {@code null}, если оно неизвестно.
+   * @param status Код ответа.
+   * @return Внутренняя ошибка сервиса для кодов 5xx, иначе отклонённый запрос.
    */
-  private static @Nullable String getMissingValueName(ServletRequestBindingException e) {
-    return switch (e) {
-      case MissingRequestHeaderException headerException -> headerException.getHeaderName();
-      case MissingRequestCookieException cookieException -> cookieException.getCookieName();
-      case MissingMatrixVariableException matrixException -> matrixException.getVariableName();
-      default -> null;
-    };
+  private static ServiceErrors getDefaultServiceError(HttpStatusCode status) {
+    return status.is5xxServerError()
+        ? ServiceErrors.INTERNAL_SERVICE_ERROR
+        : ServiceErrors.REQUEST_REJECTED;
   }
 
   /**
@@ -648,7 +448,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
           request);
     }
 
-    String missingValueName = getMissingValueName(e);
+    String missingValueName = RequestValueNames.ofMissingValue(e);
     return createServiceErrorResponse(
         e,
         ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
@@ -700,7 +500,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
         Stream.concat(
                 fieldNames,
                 e.getBindingResult().hasGlobalErrors()
-                    ? Stream.of(getRequestValueName(e.getParameter()))
+                    ? Stream.of(RequestValueNames.of(e.getParameter()))
                     : Stream.empty())
             .distinct()
             .toList();
@@ -722,10 +522,10 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     List<String> incorrectValueNames =
         Stream.concat(
                 e.getParameterValidationResults().stream()
-                    .flatMap(CustomizedResponseEntityExceptionHandler::getIncorrectValueNames),
+                    .flatMap(RequestValueNames::ofIncorrectValues),
                 e.getCrossParameterValidationResults().isEmpty()
                     ? Stream.empty()
-                    : getRequestValueNames(e.getMethod()))
+                    : RequestValueNames.ofRequestParameters(e.getMethod()))
             .distinct()
             .toList();
     return createServiceErrorResponse(
@@ -746,7 +546,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @ExceptionHandler(ConstraintViolationException.class)
   @Nullable ResponseEntity<Object> handleConstraintViolationException(
@@ -761,11 +561,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     }
 
     List<String> incorrectValueNames =
-        violations.stream()
-            .flatMap(CustomizedResponseEntityExceptionHandler::getViolationPaths)
-            .distinct()
-            .sorted()
-            .toList();
+        violations.stream().flatMap(RequestValueNames::ofViolation).distinct().sorted().toList();
     return createServiceErrorResponse(
         e,
         ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
@@ -780,10 +576,10 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @ExceptionHandler(OutdatedDataVersionException.class)
-  @Nullable ResponseEntity<Object> handleOutdatedDataException(
+  @Nullable ResponseEntity<Object> handleOutdatedDataVersionException(
       OutdatedDataVersionException e, WebRequest request) {
     return createServiceErrorResponse(
         e,
@@ -800,11 +596,10 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
-   * @return Тело ответа.
+   * @return Ответ.
    */
   @ExceptionHandler(ServiceException.class)
-  @Nullable ResponseEntity<Object> handleBusinessLogicException(
-      ServiceException e, WebRequest request) {
+  @Nullable ResponseEntity<Object> handleServiceException(ServiceException e, WebRequest request) {
     logIfInternalError(e, e.getHttpStatusCode());
     ServiceErrorResponseBodyDTO responseBody =
         ServiceErrorResponseBodyDTO.of(e, getErrorMessage(e.getServiceError()));
@@ -818,7 +613,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
-   * @return Тело ответа.
+   * @return Ответ.
    * @throws Exception Исключения Spring Security.
    */
   @ExceptionHandler(Exception.class)

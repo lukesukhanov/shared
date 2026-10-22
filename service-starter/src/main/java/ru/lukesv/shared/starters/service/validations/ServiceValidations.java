@@ -9,7 +9,7 @@ import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 /** Сервисные валидации. */
 public class ServiceValidations {
-  // region Request params
+  // region Data versions
 
   /**
    * Проверяет, что переданная версия данных не устарела.
@@ -23,6 +23,9 @@ public class ServiceValidations {
       throw new ServiceException(HttpStatus.CONFLICT, ServiceErrors.OUTDATED_DATA_VERSION);
     }
   }
+
+  // endregion
+  // region Request params
 
   /**
    * Проверяет, что значение указанного параметра задано и не является строкой из одних пробельных

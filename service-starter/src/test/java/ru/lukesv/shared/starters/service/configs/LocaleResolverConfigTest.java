@@ -37,6 +37,7 @@ class LocaleResolverConfigTest {
 
   // endregion
   // region Tests
+  // region localeResolver()
 
   @ParameterizedTest
   @CsvSource({"ru, ru", "en, en", "en-US, en", "'en-US,ru;q=0.5', en", "de, ru"})
@@ -73,5 +74,6 @@ class LocaleResolverConfigTest {
             });
   }
 
+  // endregion
   // endregion
 }

@@ -16,6 +16,7 @@ class ServiceValidationsConfigTest {
 
   // endregion
   // region Tests
+  // region serviceValidations()
 
   @Test
   @DisplayName("Автоконфигурация создаёт бин ServiceValidations")
@@ -38,5 +39,6 @@ class ServiceValidationsConfigTest {
             });
   }
 
+  // endregion
   // endregion
 }

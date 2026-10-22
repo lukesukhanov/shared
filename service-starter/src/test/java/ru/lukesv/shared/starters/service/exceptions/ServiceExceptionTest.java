@@ -10,6 +10,7 @@ import ru.lukesv.shared.starters.service.codes.ServiceErrors;
 
 class ServiceExceptionTest {
   // region Tests
+  // region ServiceException(...)
 
   @Test
   @DisplayName("Исключение без данных хранит статус, ошибку и ключ сообщения")
@@ -33,5 +34,6 @@ class ServiceExceptionTest {
     assertThat(exception.getErrorData()).isEqualTo(Map.of("key", 1));
   }
 
+  // endregion
   // endregion
 }

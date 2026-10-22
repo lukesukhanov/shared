@@ -30,19 +30,23 @@ class ServiceErrorsTest {
 
   // endregion
   // region Tests
+  // region getCode()
 
   @Test
   @DisplayName("Коды ошибок уникальны и имеют формат 000.0000")
-  void codes_allErrors_areUniqueAndWellFormed() {
+  void getCode_allErrors_areUniqueAndWellFormed() {
     assertThat(Arrays.stream(ServiceErrors.values()).map(ServiceErrors::getCode))
         .doesNotHaveDuplicates()
         .allMatch(code -> code.matches("\\d{3}\\.\\d{4}"));
   }
 
+  // endregion
+  // region getMessageKey()
+
   @ParameterizedTest
   @ValueSource(strings = {"ru", "en"})
   @DisplayName("Для каждой ошибки есть непустое сообщение в бандле")
-  void messageKeys_allErrors_haveMessages(String language) throws IOException {
+  void getMessageKey_allErrors_haveMessagesInBundle(String language) throws IOException {
     Properties messages = loadMessages(language);
 
     assertThat(ServiceErrors.values())
@@ -55,10 +59,11 @@ class ServiceErrorsTest {
 
   @Test
   @DisplayName("Бандлы ru и en содержат одинаковые ключи")
-  void messages_bothLanguages_haveSameKeys() throws IOException {
+  void getMessageKey_bundlesOfAllLanguages_haveSameKeys() throws IOException {
     assertThat(loadMessages("en").stringPropertyNames())
         .isEqualTo(loadMessages("ru").stringPropertyNames());
   }
 
+  // endregion
   // endregion
 }

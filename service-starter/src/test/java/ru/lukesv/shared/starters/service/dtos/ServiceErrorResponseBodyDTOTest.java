@@ -18,6 +18,7 @@ class ServiceErrorResponseBodyDTOTest {
 
   // endregion
   // region Tests
+  // region of(...)
 
   @Test
   @DisplayName("Тело ответа из ServiceException берёт код и данные ошибки из исключения")
@@ -35,7 +36,7 @@ class ServiceErrorResponseBodyDTOTest {
 
   @Test
   @DisplayName("Без данных ошибки поле errorData не попадает в JSON")
-  void serialization_errorDataIsNull_omitsErrorData() {
+  void of_errorDataIsNotSpecified_omitsErrorDataInJson() {
     JsonNode json = jsonMapper.valueToTree(ServiceErrorResponseBodyDTO.of("001.0001", "Текст"));
 
     assertThat(json.path("errorCode").asString()).isEqualTo("001.0001");
@@ -45,7 +46,7 @@ class ServiceErrorResponseBodyDTOTest {
 
   @Test
   @DisplayName("Данные ошибки попадают в JSON")
-  void serialization_errorDataIsSet_writesErrorData() {
+  void of_errorDataIsSpecified_writesErrorDataToJson() {
     JsonNode json =
         jsonMapper.valueToTree(
             ServiceErrorResponseBodyDTO.of("001.0001", "Текст", Map.of("key", "value")));
@@ -53,5 +54,6 @@ class ServiceErrorResponseBodyDTOTest {
     assertThat(json.path("errorData").path("key").asString()).isEqualTo("value");
   }
 
+  // endregion
   // endregion
 }

@@ -12,7 +12,9 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
-import ru.lukesv.shared.starters.service.aspects.OptimisticLockAspectTest.ProxyRepositoryApi;
+import ru.lukesv.shared.starters.service.aspects.TestRepositories.BaseRepository;
+import ru.lukesv.shared.starters.service.aspects.TestRepositories.InheritingRepository;
+import ru.lukesv.shared.starters.service.aspects.TestRepositories.ProxyRepositoryApi;
 
 class OptimisticLockMethodsValidatorTest {
   // region Fields
@@ -77,21 +79,12 @@ class OptimisticLockMethodsValidatorTest {
     }
   }
 
-  static class BaseRepository {
-    @OptimisticLock
-    public int update() {
-      return 1;
-    }
-  }
-
   static class OverridingRepository extends BaseRepository {
     @Override
-    public int update() {
-      return 1;
+    public int update(int updatedRows) {
+      return updatedRows;
     }
   }
-
-  static class InheritingRepository extends BaseRepository {}
 
   interface UnsupportedRepositoryApi {
     @OptimisticLock
@@ -105,8 +98,16 @@ class OptimisticLockMethodsValidatorTest {
     }
   }
 
+  static Stream<Arguments> notInterceptedMethods() {
+    return Stream.of(
+        Arguments.of(PrivateMethodRepository.class, "private and static methods"),
+        Arguments.of(FinalMethodRepository.class, "final methods"),
+        Arguments.of(StaticMethodRepository.class, "private and static methods"));
+  }
+
   // endregion
   // region Tests
+  // region postProcessAfterInitialization(Object, String)
 
   @Test
   @DisplayName("Методы с типами возврата int, long, Integer и Long не мешают старту контекста")
@@ -156,7 +157,7 @@ class OptimisticLockMethodsValidatorTest {
                     .getFailure()
                     .rootCause()
                     .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("OverridingRepository.update()")
+                    .hasMessageContaining("OverridingRepository.update(int)")
                     .hasMessageContaining("annotation must be declared on this method"));
   }
 
@@ -175,7 +176,7 @@ class OptimisticLockMethodsValidatorTest {
         .withBean(
             "jdkProxyRepository",
             ProxyRepositoryApi.class,
-            OptimisticLockAspectTest::createJdkProxyRepository)
+            TestRepositories::createJdkProxyRepository)
         .run(context -> assertThat(context).hasNotFailed());
   }
 
@@ -196,12 +197,6 @@ class OptimisticLockMethodsValidatorTest {
                     .hasMessageContaining(expectedMessage));
   }
 
-  static Stream<Arguments> notInterceptedMethods() {
-    return Stream.of(
-        Arguments.of(PrivateMethodRepository.class, "private and static methods"),
-        Arguments.of(FinalMethodRepository.class, "final methods"),
-        Arguments.of(StaticMethodRepository.class, "private and static methods"));
-  }
-
+  // endregion
   // endregion
 }

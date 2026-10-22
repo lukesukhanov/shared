@@ -3,7 +3,6 @@ package ru.lukesv.shared.starters.service.aspects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.lang.reflect.Proxy;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +11,8 @@ import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
+import ru.lukesv.shared.starters.service.aspects.TestRepositories.InheritingRepository;
+import ru.lukesv.shared.starters.service.aspects.TestRepositories.ProxyRepositoryApi;
 
 class OptimisticLockAspectTest {
   // region Fields
@@ -37,37 +38,9 @@ class OptimisticLockAspectTest {
     }
   }
 
-  static class BaseRepository {
-    @OptimisticLock
-    public int update(int updatedRows) {
-      return updatedRows;
-    }
-  }
-
-  static class InheritingRepository extends BaseRepository {}
-
-  /** Интерфейс бина, который сам является JDK прокси, как репозитории Spring Data. */
-  public interface ProxyRepositoryApi {
-    @OptimisticLock
-    int update(int updatedRows);
-  }
-
-  static ProxyRepositoryApi createJdkProxyRepository() {
-    return (ProxyRepositoryApi)
-        Proxy.newProxyInstance(
-            ProxyRepositoryApi.class.getClassLoader(),
-            new Class<?>[] {ProxyRepositoryApi.class},
-            (proxy, method, args) ->
-                switch (method.getName()) {
-                  case "update" -> args[0];
-                  case "hashCode" -> System.identityHashCode(proxy);
-                  case "equals" -> proxy == args[0];
-                  default -> "ProxyRepositoryApi";
-                });
-  }
-
   // endregion
   // region Tests
+  // region checkOptimisticLockAdvice(ProceedingJoinPoint)
 
   @Test
   @DisplayName("Ненулевое количество изменённых строк возвращается без изменений")
@@ -123,7 +96,7 @@ class OptimisticLockAspectTest {
         .withBean(
             "jdkProxyRepository",
             ProxyRepositoryApi.class,
-            OptimisticLockAspectTest::createJdkProxyRepository)
+            TestRepositories::createJdkProxyRepository)
         .run(
             context -> {
               ProxyRepositoryApi repository = context.getBean(ProxyRepositoryApi.class);
@@ -134,5 +107,6 @@ class OptimisticLockAspectTest {
             });
   }
 
+  // endregion
   // endregion
 }

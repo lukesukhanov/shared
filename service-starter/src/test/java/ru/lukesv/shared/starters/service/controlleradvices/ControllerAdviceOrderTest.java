@@ -2,10 +2,12 @@ package ru.lukesv.shared.starters.service.controlleradvices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.errorCode;
+import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.perform;
+import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.readBody;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -30,17 +32,6 @@ class ControllerAdviceOrderTest {
     return MockMvcBuilders.standaloneSetup(new TestController())
         .setControllerAdvice(controllerAdvices)
         .build();
-  }
-
-  private static CustomizedResponseEntityExceptionHandler createStarterAdvice() {
-    ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
-    messageSource.setBasenames("shared_messages/messages");
-    messageSource.setDefaultEncoding("UTF-8");
-    return new CustomizedResponseEntityExceptionHandler(messageSource);
-  }
-
-  private static MockHttpServletResponse performServiceError(MockMvc mockMvc) throws Exception {
-    return mockMvc.perform(get("/service-error")).andReturn().getResponse();
   }
 
   static class ServiceSpecificException extends RuntimeException {}
@@ -72,40 +63,48 @@ class ControllerAdviceOrderTest {
 
   // endregion
   // region Tests
+  // region handleUnexpectedException(Exception, WebRequest)
 
   @Test
   @DisplayName(
       "Перехватчик сервиса, зарегистрированный раньше стартера, обрабатывает свои исключения")
-  void exceptionHandling_serviceAdviceIsRegisteredFirst_usesServiceHandler() throws Exception {
-    MockHttpServletResponse response =
-        performServiceError(createMockMvc(new UnorderedServiceAdvice(), createStarterAdvice()));
+  void handleUnexpectedException_serviceAdviceIsRegisteredFirst_isNotCalled() throws Exception {
+    MockMvc mockMvc =
+        createMockMvc(
+            new UnorderedServiceAdvice(), ExceptionHandlerTestSupport.createStarterAdvice());
 
-    assertThat(response.getStatus()).isEqualTo(418);
+    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 418);
+
     assertThat(response.getContentAsString()).isEqualTo("service");
   }
 
   @Test
   @DisplayName(
       "Перехватчик сервиса с явным @Order обрабатывает свои исключения при любой регистрации")
-  void exceptionHandling_serviceAdviceHasHigherOrder_usesServiceHandler() throws Exception {
-    MockHttpServletResponse response =
-        performServiceError(createMockMvc(createStarterAdvice(), new OrderedServiceAdvice()));
+  void handleUnexpectedException_serviceAdviceHasHigherOrder_isNotCalled() throws Exception {
+    MockMvc mockMvc =
+        createMockMvc(
+            ExceptionHandlerTestSupport.createStarterAdvice(), new OrderedServiceAdvice());
 
-    assertThat(response.getStatus()).isEqualTo(418);
+    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 418);
+
     assertThat(response.getContentAsString()).isEqualTo("service");
   }
 
   @Test
   @DisplayName(
       "Перехватчик сервиса без @Order, зарегистрированный после стартера, не получает исключения")
-  void exceptionHandling_unorderedServiceAdviceIsRegisteredLast_usesStarterHandler()
+  void handleUnexpectedException_unorderedServiceAdviceIsRegisteredLast_returnsInternalError()
       throws Exception {
-    MockHttpServletResponse response =
-        performServiceError(createMockMvc(createStarterAdvice(), new UnorderedServiceAdvice()));
+    MockMvc mockMvc =
+        createMockMvc(
+            ExceptionHandlerTestSupport.createStarterAdvice(), new UnorderedServiceAdvice());
 
-    assertThat(response.getStatus()).isEqualTo(500);
-    assertThat(response.getContentAsString()).contains("001.0001");
+    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 500);
+
+    assertThat(errorCode(readBody(response))).isEqualTo("001.0001");
   }
 
+  // endregion
   // endregion
 }

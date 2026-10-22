@@ -5,11 +5,15 @@ public interface ServiceError {
   // region Public
 
   /**
+   * Возвращает код ошибки.
+   *
    * @return Код ошибки.
    */
   String getCode();
 
   /**
+   * Возвращает ключ для текста ошибки в бандле сообщений.
+   *
    * @return Ключ для текста ошибки.
    */
   String getMessageKey();

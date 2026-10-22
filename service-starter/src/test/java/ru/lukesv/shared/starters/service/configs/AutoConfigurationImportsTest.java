@@ -12,6 +12,7 @@ import org.springframework.util.ClassUtils;
 
 class AutoConfigurationImportsTest {
   // region Tests
+  // region AutoConfiguration.imports
 
   @Test
   @DisplayName("Все классы из AutoConfiguration.imports существуют и помечены @AutoConfiguration")
@@ -40,5 +41,6 @@ class AutoConfigurationImportsTest {
     }
   }
 
+  // endregion
   // endregion
 }

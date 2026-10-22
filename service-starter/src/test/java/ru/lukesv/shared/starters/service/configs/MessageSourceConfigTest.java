@@ -24,6 +24,7 @@ class MessageSourceConfigTest {
 
   // endregion
   // region Tests
+  // region messageSource()
 
   @Test
   @DisplayName("Сообщения стартера доступны на русском и английском")
@@ -93,5 +94,6 @@ class MessageSourceConfigTest {
             });
   }
 
+  // endregion
   // endregion
 }

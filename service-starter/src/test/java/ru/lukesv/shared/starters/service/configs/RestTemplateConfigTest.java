@@ -19,6 +19,7 @@ class RestTemplateConfigTest {
 
   // endregion
   // region Tests
+  // region restTemplate(RestTemplateBuilder)
 
   @Test
   @DisplayName("RestTemplate создаётся из RestTemplateBuilder")
@@ -53,5 +54,6 @@ class RestTemplateConfigTest {
             });
   }
 
+  // endregion
   // endregion
 }

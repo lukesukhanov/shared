@@ -38,7 +38,7 @@ final class OptimisticLockAspect {
    * @throws OutdatedDataVersionException Если аннотированный метод вернул 0.
    */
   @Around("optimisticLockAnnotatedMethodPointcut()")
-  private Object checkOptimisticLockAdvice(ProceedingJoinPoint joinPoint) throws Throwable {
+  Object checkOptimisticLockAdvice(ProceedingJoinPoint joinPoint) throws Throwable {
     Object returnedValue = joinPoint.proceed();
 
     if (!(returnedValue instanceof Number number)) {

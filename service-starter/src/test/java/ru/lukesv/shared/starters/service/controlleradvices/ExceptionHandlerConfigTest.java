@@ -10,6 +10,7 @@ import org.springframework.web.method.ControllerAdviceBean;
 
 class ExceptionHandlerConfigTest {
   // region Tests
+  // region customizedResponseEntityExceptionHandler(MessageSource)
 
   @Test
   @DisplayName("Перехватчик исключений регистрируется как controller advice")
@@ -25,5 +26,6 @@ class ExceptionHandlerConfigTest {
             });
   }
 
+  // endregion
   // endregion
 }
