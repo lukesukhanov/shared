@@ -1,35 +1,31 @@
 package ru.lukesv.shared.starters.service.configs;
 
-import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import java.util.Locale;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
-import java.util.Locale;
-
-/**
- * Конфигурация провайдера сообщений.
- */
-@Configuration(proxyBeanMethods = false)
-@AutoConfigureBefore(WebMvcAutoConfiguration.class)
+/** Конфигурация провайдера сообщений. */
+@AutoConfiguration(before = WebMvcAutoConfiguration.class)
 class MessageSourceConfig {
+  // region Configs
 
-    /**
-     * Провайдер сообщений.
-     *
-     * @return Провайдер сообщений.
-     */
-    @Bean
-    MessageSource messageSource() {
+  /**
+   * Настраивает провайдер сообщений.
+   *
+   * @return Настроенный провайдер сообщений.
+   */
+  @Bean
+  MessageSource messageSource() {
+    ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+    messageSource.setBasenames("shared_messages/messages", "messages/messages");
+    messageSource.setDefaultEncoding("UTF-8");
+    messageSource.setDefaultLocale(Locale.forLanguageTag("ru"));
+    messageSource.setUseCodeAsDefaultMessage(true);
+    return messageSource;
+  }
 
-        ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
-        messageSource.setBasenames("shared_messages/messages", "messages/messages");
-        messageSource.setDefaultEncoding("UTF-8");
-        messageSource.setDefaultLocale(Locale.forLanguageTag("ru"));
-        messageSource.setUseCodeAsDefaultMessage(true);
-
-        return messageSource;
-    }
+  // endregion
 }

@@ -1,20 +1,18 @@
 package ru.lukesv.shared.starters.service.codes;
 
-/**
- * Сервисная ошибка.
- */
+/** Сервисная ошибка. */
 public interface ServiceError {
-    //region Public
+  // region Public
 
-    /**
-     * @return Код ошибки.
-     */
-    String getCode();
+  /**
+   * @return Код ошибки.
+   */
+  String getCode();
 
-    /**
-     * @return Ключ для текста ошибки.
-     */
-    String getMessageKey();
+  /**
+   * @return Ключ для текста ошибки.
+   */
+  String getMessageKey();
 
-    //endregion
+  // endregion
 }

@@ -4,53 +4,40 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Сервисные ошибки.
- */
+/** Сервисные ошибки. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public enum ServiceErrors implements ServiceError {
-    //region Enum constants
-    //region 001.0000 Http request
+  // region Enum constants
+  // region 001.0000 Http request
 
-    /**
-     * Устаревшая версия данных.
-     */
-    OUTDATED_DATA_VERSION("001.0001", "http.request.outdatedDataVersion"),
+  /** Внутренняя ошибка сервиса. */
+  INTERNAL_SERVICE_ERROR("001.0001", "http.request.internalServiceError"),
 
-    /**
-     * Некорректный формат запроса.
-     */
-    INCORRECT_REQUEST_FORMAT("001.0002", "http.request.incorrectFormat"),
+  /** Устаревшая версия данных. */
+  OUTDATED_DATA_VERSION("001.0002", "http.request.outdatedDataVersion"),
 
-    /**
-     * Отсутствует обязательный параметр запроса.
-     */
-    REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED("001.0003", "http.request.requiredParamNotSpecified"),
+  /** Некорректный формат запроса. */
+  INCORRECT_REQUEST_FORMAT("001.0003", "http.request.incorrectFormat"),
 
-    /**
-     * Параметры запроса заданы некорректно.
-     */
-    INCORRECT_REQUEST_PARAMETERS("001.0004", "http.request.incorrectParams"),
+  /** Отсутствует обязательный параметр запроса. */
+  REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED("001.0004", "http.request.requiredParamNotSpecified"),
 
-    /**
-     * В параметре запроса передана строка, состоящая из одних пробельных символов.
-     */
-    BLANK_STRING_PARAMETER("001.0005", "http.request.blankParam");
+  /** Параметры запроса заданы некорректно. */
+  INCORRECT_REQUEST_PARAMETERS("001.0005", "http.request.incorrectParams"),
 
-    //endregion
-    //endregion
-    //region Fields
+  /** В параметре запроса передана строка, состоящая из одних пробельных символов. */
+  BLANK_STRING_PARAMETER("001.0006", "http.request.blankParam");
 
-    /**
-     * Код ошибки.
-     */
-    private final String code;
+  // endregion
+  // endregion
+  // region Fields
 
-    /**
-     * Ключ для текста ошибки.
-     */
-    private final String messageKey;
+  /** Код ошибки. */
+  private final String code;
 
-    //endregion
+  /** Ключ для текста ошибки. */
+  private final String messageKey;
+
+  // endregion
 }

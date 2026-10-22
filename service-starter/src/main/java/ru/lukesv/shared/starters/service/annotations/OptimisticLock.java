@@ -5,9 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Аннотация для оптимистического лока.
- */
+/** Аннотация для оптимистического лока. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
-public @interface OptimisticLock { }
+public @interface OptimisticLock {}
