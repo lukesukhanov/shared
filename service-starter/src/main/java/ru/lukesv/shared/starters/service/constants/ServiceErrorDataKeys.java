@@ -4,9 +4,6 @@ package ru.lukesv.shared.starters.service.constants;
 public interface ServiceErrorDataKeys {
   // region Constants
 
-  /** Текст ошибки. */
-  String ERROR_MESSAGE = "errorMessage";
-
   /** Название параметра запроса. */
   String REQUEST_PARAMETER_NAME = "requestParameterName";
 
