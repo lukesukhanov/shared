@@ -27,7 +27,28 @@ public enum ServiceErrors implements ServiceError {
   INCORRECT_REQUEST_PARAMETERS("001.0005", "http.request.incorrectParams"),
 
   /** В параметре запроса передана строка, состоящая из одних пробельных символов. */
-  BLANK_STRING_PARAMETER("001.0006", "http.request.blankParam");
+  BLANK_STRING_PARAMETER("001.0006", "http.request.blankParam"),
+
+  /** HTTP метод не поддерживается. */
+  METHOD_NOT_SUPPORTED("001.0007", "http.request.methodNotSupported"),
+
+  /** Тип содержимого запроса не поддерживается. */
+  MEDIA_TYPE_NOT_SUPPORTED("001.0008", "http.request.mediaTypeNotSupported"),
+
+  /** Ответ не может быть сформирован в запрошенном типе содержимого. */
+  MEDIA_TYPE_NOT_ACCEPTABLE("001.0009", "http.request.mediaTypeNotAcceptable"),
+
+  /** Запрошенный ресурс не найден. */
+  RESOURCE_NOT_FOUND("001.0010", "http.request.resourceNotFound"),
+
+  /** Размер запроса превышает допустимый. */
+  PAYLOAD_TOO_LARGE("001.0011", "http.request.payloadTooLarge"),
+
+  /** Сервис временно недоступен. */
+  SERVICE_UNAVAILABLE("001.0012", "http.request.serviceUnavailable"),
+
+  /** Запрос отклонён. */
+  REQUEST_REJECTED("001.0013", "http.request.rejected");
 
   // endregion
   // endregion
