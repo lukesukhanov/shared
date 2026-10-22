@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /** Настройки redis. */
-@ConfigurationProperties("ru.lukesv.shared.redis")
+@ConfigurationProperties("shared.redis")
 @Validated
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 @Getter
