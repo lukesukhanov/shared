@@ -11,7 +11,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
 import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
-import software.amazon.awssdk.http.apache.ApacheHttpClient;
+import software.amazon.awssdk.http.apache5.Apache5HttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 
@@ -37,7 +37,7 @@ class S3ClientConfig {
         .endpointOverride(URI.create(s3ClientProperties.getServerUrl()))
         .forcePathStyle(true)
         .httpClientBuilder(
-            ApacheHttpClient.builder()
+            Apache5HttpClient.builder()
                 .connectionTimeout(s3ClientProperties.getConnectionTimeout())
                 .maxConnections(s3ClientProperties.getMaxConnections())
                 .connectionAcquisitionTimeout(s3ClientProperties.getConnectionAcquisitionTimeout())
