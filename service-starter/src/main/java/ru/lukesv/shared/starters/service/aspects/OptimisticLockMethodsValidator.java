@@ -12,7 +12,6 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.core.MethodIntrospector;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
@@ -20,8 +19,7 @@ import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
  * Проверяет при создании бинов, что аннотация {@link OptimisticLock} применена только к методам,
  * возвращающим количество изменённых строк, чтобы ошибка конфигурации не дожидалась первого вызова.
  */
-@Component
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 final class OptimisticLockMethodsValidator implements BeanPostProcessor {
   // region Constants
 

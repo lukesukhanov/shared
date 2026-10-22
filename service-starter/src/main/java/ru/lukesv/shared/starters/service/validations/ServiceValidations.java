@@ -3,13 +3,11 @@ package ru.lukesv.shared.starters.service.validations;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
 import ru.lukesv.shared.starters.service.codes.ServiceErrors;
 import ru.lukesv.shared.starters.service.constants.ServiceErrorDataKeys;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 /** Сервисные валидации. */
-@Service
 public class ServiceValidations {
   // region Request params
 

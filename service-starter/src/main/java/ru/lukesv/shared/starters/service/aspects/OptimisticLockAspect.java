@@ -7,7 +7,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 import ru.lukesv.shared.constants.AdviceOrders;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
@@ -18,8 +17,7 @@ import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
  */
 @Aspect
 @Order(AdviceOrders.OPTIMISTIC_LOCK)
-@Component
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 final class OptimisticLockAspect {
   // region Pointcuts
 
