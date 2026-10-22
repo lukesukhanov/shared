@@ -1,13 +1,11 @@
 package ru.lukesv.shared.starters.service.aspects;
 
-import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
-import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import ru.lukesv.shared.constants.AdviceOrders;
@@ -25,7 +23,7 @@ import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 final class OptimisticLockAspect {
   // region Pointcuts
 
-  /** Перехватывает public int методы, помеченные аннотацией {@link OptimisticLock}. */
+  /** Перехватывает методы, помеченные аннотацией {@link OptimisticLock}. */
   @Pointcut("@annotation(ru.lukesv.shared.starters.service.annotations.OptimisticLock)")
   private void optimisticLockAnnotatedMethodPointcut() {}
 
@@ -33,33 +31,25 @@ final class OptimisticLockAspect {
   // region Advices
 
   /**
-   * Проверяет оптимистический лок для перехваченного метода.
+   * Проверяет оптимистический лок для перехваченного метода. Тип возврата аннотированных методов
+   * проверяется при старте в {@link OptimisticLockMethodsValidator}.
    *
    * @param joinPoint Перехваченный метод.
    * @return Возвращаемое значение метода.
-   * @throws IllegalStateException Если аннотация {@link OptimisticLock} применена к неподходящему
-   *     методу или метод вернул {@code null}.
+   * @throws IllegalStateException Если метод вернул {@code null}.
    * @throws OutdatedDataVersionException Если аннотированный метод вернул 0.
    */
   @Around("optimisticLockAnnotatedMethodPointcut()")
   private Object checkOptimisticLockAdvice(ProceedingJoinPoint joinPoint) throws Throwable {
-    MethodSignature methodSignature = (MethodSignature) joinPoint.getSignature();
-    Class<?> returnType = methodSignature.getReturnType();
-
-    if (!Set.of(int.class, Integer.class, long.class, Long.class).contains(returnType)) {
-      throw new IllegalStateException(
-          "Annotation @OptimisticLock is applied to method %s with unsupported return type %s"
-              .formatted(methodSignature, returnType));
-    }
-
     Object returnedValue = joinPoint.proceed();
 
-    if (returnedValue == null) {
+    if (!(returnedValue instanceof Number number)) {
       throw new IllegalStateException(
-          "Method %s annotated with @OptimisticLock returned null".formatted(methodSignature));
+          "Method %s annotated with @OptimisticLock returned %s"
+              .formatted(joinPoint.getSignature(), returnedValue));
     }
 
-    if (((Number) returnedValue).longValue() == 0L) {
+    if (number.longValue() == 0L) {
       throw new OutdatedDataVersionException();
     }
 

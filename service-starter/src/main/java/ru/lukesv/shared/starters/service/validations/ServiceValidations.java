@@ -27,14 +27,24 @@ public class ServiceValidations {
   }
 
   /**
-   * Проверяет, что значение указанного параметра не является строкой из одних пробельных символов.
+   * Проверяет, что значение указанного параметра задано и не является строкой из одних пробельных
+   * символов.
    *
    * @param paramName Название параметра.
    * @param paramValue Значение параметра.
-   * @throws ServiceException В случае ошибки валидации.
+   * @throws ServiceException С ошибкой {@link
+   *     ServiceErrors#REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED}, если значение не задано, и {@link
+   *     ServiceErrors#BLANK_STRING_PARAMETER}, если оно состоит из одних пробельных символов.
    */
   public void requireNotBlankRequestParam(String paramName, @Nullable String paramValue) {
-    if (paramValue == null || paramValue.isBlank()) {
+    if (paramValue == null) {
+      throw new ServiceException(
+          HttpStatus.BAD_REQUEST,
+          ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
+          Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, paramName));
+    }
+
+    if (paramValue.isBlank()) {
       throw new ServiceException(
           HttpStatus.BAD_REQUEST,
           ServiceErrors.BLANK_STRING_PARAMETER,
