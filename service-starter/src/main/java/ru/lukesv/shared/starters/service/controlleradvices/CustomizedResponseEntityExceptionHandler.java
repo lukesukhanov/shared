@@ -1,27 +1,51 @@
 package ru.lukesv.shared.starters.service.controlleradvices;
 
 import jakarta.validation.ConstraintViolationException;
+import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.core.MethodParameter;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.core.annotation.MergedAnnotation;
+import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingMatrixVariableException;
+import org.springframework.web.bind.MissingPathVariableException;
+import org.springframework.web.bind.MissingRequestCookieException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingRequestValueException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.MatrixVariable;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.util.DisconnectedClientHelper;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
@@ -42,6 +66,16 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
       Set.of(
           "org.springframework.security.access.AccessDeniedException",
           "org.springframework.security.core.AuthenticationException");
+
+  /** Аннотации параметров контроллера, задающие название значения в запросе. */
+  private static final List<Class<? extends Annotation>> REQUEST_VALUE_ANNOTATIONS =
+      List.of(
+          RequestParam.class,
+          PathVariable.class,
+          RequestHeader.class,
+          CookieValue.class,
+          MatrixVariable.class,
+          RequestPart.class);
 
   // endregion
   // region Dependencies
@@ -67,6 +101,105 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     return false;
   }
 
+  /**
+   * Возвращает название значения в запросе, к которому привязан параметр метода контроллера.
+   *
+   * @param parameter Параметр метода контроллера.
+   * @return Название из аннотации параметра, иначе название параметра в коде.
+   */
+  private static String getRequestValueName(MethodParameter parameter) {
+    MergedAnnotations annotations = MergedAnnotations.from(parameter.getParameterAnnotations());
+
+    for (Class<? extends Annotation> annotationType : REQUEST_VALUE_ANNOTATIONS) {
+      MergedAnnotation<? extends Annotation> annotation = annotations.get(annotationType);
+
+      if (annotation.isPresent() && !annotation.getString("name").isEmpty()) {
+        return annotation.getString("name");
+      }
+    }
+
+    String parameterName = parameter.getParameterName();
+    return parameterName != null ? parameterName : "arg" + parameter.getParameterIndex();
+  }
+
+  /**
+   * Возвращает названия некорректных значений из результата валидации параметра.
+   *
+   * @param result Результат валидации параметра метода контроллера.
+   * @return Названия полей для объектов, иначе название значения в запросе.
+   */
+  private static Stream<String> getIncorrectValueNames(ParameterValidationResult result) {
+    if (result instanceof ParameterErrors errors && errors.hasFieldErrors()) {
+      return errors.getFieldErrors().stream().map(FieldError::getField);
+    }
+
+    return Stream.of(getRequestValueName(result.getMethodParameter()));
+  }
+
+  /**
+   * Возвращает название отсутствующего значения запроса.
+   *
+   * @param e Исключение об отсутствующем значении.
+   * @return Название значения или {@code null}, если оно неизвестно.
+   */
+  private static @Nullable String getMissingValueName(ServletRequestBindingException e) {
+    return switch (e) {
+      case MissingRequestHeaderException headerException -> headerException.getHeaderName();
+      case MissingRequestCookieException cookieException -> cookieException.getCookieName();
+      case MissingMatrixVariableException matrixException -> matrixException.getVariableName();
+      default -> null;
+    };
+  }
+
+  // endregion
+  // region Private
+
+  /**
+   * Создаёт ответ с сервисной ошибкой.
+   *
+   * @param e Перехваченное исключение.
+   * @param serviceError Сервисная ошибка.
+   * @param errorData Данные ошибки.
+   * @param headers Заголовки ответа.
+   * @param status Код ответа.
+   * @param request Запрос.
+   * @return Ответ.
+   */
+  private @Nullable ResponseEntity<Object> createServiceErrorResponse(
+      Exception e,
+      ServiceErrors serviceError,
+      @Nullable Map<String, Object> errorData,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    String errorMessage =
+        this.messageSource.getMessage(
+            serviceError.getMessageKey(), null, LocaleContextHolder.getLocale());
+    ServiceErrorResponseBodyDTO responseBody =
+        ServiceErrorResponseBodyDTO.of(serviceError.getCode(), errorMessage, errorData);
+    return handleExceptionInternal(e, responseBody, headers, status, request);
+  }
+
+  /**
+   * Логирует непредвиденное исключение и создаёт ответ с внутренней ошибкой сервиса.
+   *
+   * @param e Перехваченное исключение.
+   * @param headers Заголовки ответа.
+   * @param request Запрос.
+   * @return Ответ.
+   */
+  private @Nullable ResponseEntity<Object> createInternalServiceErrorResponse(
+      Exception e, HttpHeaders headers, WebRequest request) {
+    LOGGER.error("Http request handling failed with unexpected exception", e);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.INTERNAL_SERVICE_ERROR,
+        null,
+        headers,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        request);
+  }
+
   // endregion
   // region Protected
 
@@ -76,16 +209,103 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-    String errorCode = ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getCode();
-    String errorMessageKey = ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED.getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
-    ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(
-            errorCode,
-            errorMessage,
-            Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getParameterName()));
-    return handleExceptionInternal(e, responseBody, headers, HttpStatus.BAD_REQUEST, request);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getParameterName()),
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleMissingServletRequestPart(
+      MissingServletRequestPartException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getRequestPartName()),
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleMissingPathVariable(
+      MissingPathVariableException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    if (!e.isMissingAfterConversion()) {
+      return createInternalServiceErrorResponse(e, headers, request);
+    }
+
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, e.getVariableName()),
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleServletRequestBindingException(
+      ServletRequestBindingException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    if (!(e instanceof MissingRequestValueException)) {
+      return createServiceErrorResponse(
+          e,
+          ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
+          null,
+          headers,
+          HttpStatus.BAD_REQUEST,
+          request);
+    }
+
+    String missingValueName = getMissingValueName(e);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
+        missingValueName != null
+            ? Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, missingValueName)
+            : null,
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleTypeMismatch(
+      TypeMismatchException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    String parameterName =
+        e instanceof MethodArgumentTypeMismatchException argumentException
+            ? argumentException.getName()
+            : e.getPropertyName();
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
+        parameterName != null
+            ? Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, List.of(parameterName))
+            : null,
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(
+      HttpMessageNotReadableException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponse(
+        e, ServiceErrors.INCORRECT_REQUEST_FORMAT, null, headers, HttpStatus.BAD_REQUEST, request);
   }
 
   @Override
@@ -94,28 +314,45 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-    String errorCode = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getCode();
-    String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
     List<String> incorrectFields =
         e.getBindingResult().getFieldErrors().stream()
             .map(FieldError::getField)
             .distinct()
             .toList();
-    ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(
-            errorCode,
-            errorMessage,
-            Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, incorrectFields));
-    return handleExceptionInternal(e, responseBody, headers, HttpStatus.BAD_REQUEST, request);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, incorrectFields),
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(
+      HandlerMethodValidationException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    List<String> incorrectValueNames =
+        e.getParameterValidationResults().stream()
+            .flatMap(CustomizedResponseEntityExceptionHandler::getIncorrectValueNames)
+            .distinct()
+            .toList();
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, incorrectValueNames),
+        headers,
+        HttpStatus.BAD_REQUEST,
+        request);
   }
 
   // endregion
   // region Exception handlers
 
   /**
-   * Перехватывает исключения, связанные с некорректным форматом данных запроса.
+   * Перехватывает исключения, связанные с некорректными параметрами запроса.
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
@@ -124,15 +361,13 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(ConstraintViolationException.class)
   @Nullable ResponseEntity<Object> handleConstraintViolationException(
       ConstraintViolationException e, WebRequest request) {
-    String errorCode = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getCode();
-    String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
-    ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(
-            errorCode, errorMessage, Map.of(ServiceErrorDataKeys.ERROR_MESSAGE, e.getMessage()));
-    return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
+        Map.of(ServiceErrorDataKeys.ERROR_MESSAGE, e.getMessage()),
+        new HttpHeaders(),
+        HttpStatus.BAD_REQUEST,
+        request);
   }
 
   /**
@@ -145,14 +380,13 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(OutdatedDataVersionException.class)
   @Nullable ResponseEntity<Object> handleOutdatedDataException(
       OutdatedDataVersionException e, WebRequest request) {
-    String errorCode = ServiceErrors.OUTDATED_DATA_VERSION.getCode();
-    String errorMessageKey = ServiceErrors.OUTDATED_DATA_VERSION.getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
-    ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(errorCode, errorMessage);
-    return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), HttpStatus.CONFLICT, request);
+    return createServiceErrorResponse(
+        e,
+        ServiceErrors.OUTDATED_DATA_VERSION,
+        null,
+        new HttpHeaders(),
+        HttpStatus.CONFLICT,
+        request);
   }
 
   /**
@@ -193,15 +427,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
       return null;
     }
 
-    LOGGER.error("Http request handling failed with unexpected exception", e);
-    String errorCode = ServiceErrors.INTERNAL_SERVICE_ERROR.getCode();
-    String errorMessageKey = ServiceErrors.INTERNAL_SERVICE_ERROR.getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
-    ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(errorCode, errorMessage);
-    return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+    return createInternalServiceErrorResponse(e, new HttpHeaders(), request);
   }
 
   // endregion
