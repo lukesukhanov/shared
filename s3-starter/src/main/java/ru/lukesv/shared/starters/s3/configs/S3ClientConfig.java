@@ -19,7 +19,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 @AutoConfiguration
 @EnableConfigurationProperties(S3ClientProperties.class)
 class S3ClientConfig {
-
+  // region Configs
   /**
    * Настраивает клиент S3.
    *
@@ -52,4 +52,6 @@ class S3ClientConfig {
         .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
         .build();
   }
+
+  // endregion
 }

@@ -5,10 +5,10 @@ shared:
     # URL сервера S3.
     server-url: http://127.0.0.1:9000
 
-    # Access key.
+    # Ключ доступа.
     access-key: admin
 
-    # Secret key.
+    # Секретный ключ.
     secret-key: 12345678
 
     # Регион.

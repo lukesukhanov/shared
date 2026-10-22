@@ -24,10 +24,10 @@ public class S3ClientProperties {
   /** URL сервера S3. */
   @URL @NotBlank private final String serverUrl;
 
-  /** Access key. */
+  /** Ключ доступа. */
   @NotBlank private final String accessKey;
 
-  /** Secret key. */
+  /** Секретный ключ. */
   @NotBlank private final String secretKey;
 
   /** Регион. */
@@ -56,10 +56,7 @@ public class S3ClientProperties {
   @NotNull
   private final Duration apiCallAttemptTimeout;
 
-  /**
-   * Максимальное время ожидания передачи данных по открытому каналу, после чего соединение будет
-   * закрыто.
-   */
+  /** Максимальное время простоя открытого соединения. */
   @DurationMin(millis = 1)
   @NotNull
   private final Duration socketTimeout;
