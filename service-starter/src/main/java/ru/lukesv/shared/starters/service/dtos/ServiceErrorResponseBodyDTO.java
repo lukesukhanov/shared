@@ -31,7 +31,6 @@ public class ServiceErrorResponseBodyDTO {
 
   public static ServiceErrorResponseBodyDTO of(
       ServiceException serviceException, String errorMessage) {
-
     return ServiceErrorResponseBodyDTO.builder()
         .errorCode(serviceException.getServiceError().getCode())
         .errorMessage(errorMessage)
@@ -40,7 +39,6 @@ public class ServiceErrorResponseBodyDTO {
   }
 
   public static ServiceErrorResponseBodyDTO of(String errorCode, String errorMessage) {
-
     return ServiceErrorResponseBodyDTO.of(errorCode, errorMessage, null);
   }
 
