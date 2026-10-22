@@ -20,6 +20,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 @EnableConfigurationProperties(S3ClientProperties.class)
 class S3ClientConfig {
   // region Configs
+
   /**
    * Настраивает клиент S3.
    *
