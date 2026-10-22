@@ -5,13 +5,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Payload;
 import jakarta.validation.Valid;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraintvalidation.SupportedValidationTarget;
+import jakarta.validation.constraintvalidation.ValidationTarget;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Set;
@@ -147,6 +157,23 @@ class CustomizedResponseEntityExceptionHandlerTest {
           "ValidatedService.create.name: must not be blank", null);
     }
 
+    @GetMapping("/violation/pair")
+    void violationPair() throws NoSuchMethodException {
+      throwParameterViolations(new ValidatedController(), "pair", new Pair("a", "a"));
+    }
+
+    @GetMapping("/violation/range")
+    void violationRange() throws NoSuchMethodException {
+      throwParameterViolations(new ValidatedController(), "range", 5, 1);
+    }
+
+    @PostMapping("/pair")
+    void pair(@RequestBody @Valid Pair pair) {}
+
+    @GetMapping("/range")
+    @OrderedParams
+    void range(@RequestParam("from_value") @Min(0) int from, @RequestParam("to_value") int to) {}
+
     @GetMapping("/too-large")
     void tooLarge() {
       throw new MaxUploadSizeExceededException(1024);
@@ -162,11 +189,11 @@ class CustomizedResponseEntityExceptionHandlerTest {
       throw new ResponseStatusException(HttpStatusCode.valueOf(code), "Secret reason");
     }
 
-    private static <T> void throwParameterViolations(T target, String methodName, Object arg)
+    private static <T> void throwParameterViolations(T target, String methodName, Object... args)
         throws NoSuchMethodException {
       Method method = findMethod(target.getClass(), methodName);
       Set<ConstraintViolation<T>> violations =
-          VALIDATOR.forExecutables().validateParameters(target, method, new Object[] {arg});
+          VALIDATOR.forExecutables().validateParameters(target, method, args);
       throw new ConstraintViolationException(violations);
     }
 
@@ -184,13 +211,60 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
   record Item(@NotBlank String title) {}
 
+  @DifferentValues
+  record Pair(String first, String second) {}
+
+  @Target(ElementType.TYPE)
+  @Retention(RetentionPolicy.RUNTIME)
+  @Constraint(validatedBy = DifferentValuesValidator.class)
+  @interface DifferentValues {
+    String message() default "values must be different";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+  }
+
+  public static class DifferentValuesValidator
+      implements ConstraintValidator<DifferentValues, Pair> {
+    @Override
+    public boolean isValid(Pair pair, ConstraintValidatorContext context) {
+      return !pair.first().equals(pair.second());
+    }
+  }
+
+  @Target(ElementType.METHOD)
+  @Retention(RetentionPolicy.RUNTIME)
+  @Constraint(validatedBy = OrderedParamsValidator.class)
+  @interface OrderedParams {
+    String message() default "from must not be greater than to";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+  }
+
+  @SupportedValidationTarget(ValidationTarget.PARAMETERS)
+  public static class OrderedParamsValidator
+      implements ConstraintValidator<OrderedParams, Object[]> {
+    @Override
+    public boolean isValid(Object[] params, ConstraintValidatorContext context) {
+      return (int) params[0] <= (int) params[1];
+    }
+  }
+
   record Order(List<@Valid Item> items, List<@NotBlank String> tags) {}
 
   @Controller
   static class ValidatedController {
-    void create(@NotBlank String name) {}
+    void create(@RequestParam("user_name") @NotBlank String name) {}
 
     void update(@Valid Order order) {}
+
+    void pair(@Valid Pair pair) {}
+
+    @OrderedParams
+    void range(@RequestParam("from_value") int from, @RequestParam("to_value") int to) {}
 
     @NotBlank
     String get() {
@@ -305,7 +379,7 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     assertThat(body.path("errorCode").asString()).isEqualTo("001.0005");
     assertThat(body.path("errorData").path("requestParameterNames").toString())
-        .isEqualTo("[\"name\"]");
+        .isEqualTo("[\"user_name\"]");
     assertThat(body.path("errorData").has("errorMessage")).isFalse();
   }
 
@@ -400,6 +474,52 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     assertThat(body.path("errorCode").asString()).isEqualTo(errorCode);
     assertThat(body.toString()).doesNotContain("Secret reason");
+  }
+
+  @Test
+  @DisplayName("Ограничение уровня класса в теле запроса возвращает название параметра")
+  void handleMethodArgumentNotValid_classConstraintIsViolated_returnsParamName() throws Exception {
+    JsonNode body =
+        performAndReadBody(
+            post("/pair")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"first\":\"a\",\"second\":\"a\"}"),
+            400);
+
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"pair\"]");
+  }
+
+  @Test
+  @DisplayName("Ограничение на несколько параметров контроллера добавляет названия всех параметров")
+  void handleHandlerMethodValidation_crossParamConstraintIsViolated_returnsParamNames()
+      throws Exception {
+    // Spring проверяет такие ограничения, только если нарушено и ограничение отдельного параметра.
+    JsonNode body =
+        performAndReadBody(get("/range").param("from_value", "-1").param("to_value", "-5"), 400);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0005");
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"from_value\",\"to_value\"]");
+  }
+
+  @Test
+  @DisplayName("Ограничение уровня класса на параметре метода возвращает название параметра")
+  void handleConstraintViolation_classConstraintIsViolated_returnsParamName() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/pair"), 400);
+
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"pair\"]");
+  }
+
+  @Test
+  @DisplayName("Ограничение на несколько параметров метода возвращает названия из аннотаций")
+  void handleConstraintViolation_crossParamConstraintIsViolated_returnsParamNames()
+      throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/range"), 400);
+
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"from_value\",\"to_value\"]");
   }
 
   // endregion
