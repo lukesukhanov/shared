@@ -22,7 +22,7 @@ public class ServiceValidations {
    */
   public void requireNotOutdatedVersion(long actualVersion, long specifiedVersion) {
     if (specifiedVersion != actualVersion) {
-      throw new ServiceException(HttpStatus.BAD_REQUEST, ServiceErrors.OUTDATED_DATA_VERSION);
+      throw new ServiceException(HttpStatus.CONFLICT, ServiceErrors.OUTDATED_DATA_VERSION);
     }
   }
 
