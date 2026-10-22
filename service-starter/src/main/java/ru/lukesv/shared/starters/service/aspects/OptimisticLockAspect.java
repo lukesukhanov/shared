@@ -8,15 +8,18 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import ru.lukesv.shared.constants.AdviceOrders;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
-/** Аспект для использования оптимистического лока через аннотацию. */
+/**
+ * Аспект для использования оптимистического лока через аннотацию. Выполняется внутри транзакции,
+ * чтобы {@link OutdatedDataVersionException} откатывал её.
+ */
 @Aspect
-@Order(Ordered.HIGHEST_PRECEDENCE + 100)
+@Order(AdviceOrders.OPTIMISTIC_LOCK)
 @Component
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class OptimisticLockAspect {
