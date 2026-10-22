@@ -1,4 +1,6 @@
+ru.lukesv.shared.starters.service.aspects.OptimisticLockConfig
 ru.lukesv.shared.starters.service.configs.LocaleResolverConfig
 ru.lukesv.shared.starters.service.configs.MessageSourceConfig
 ru.lukesv.shared.starters.service.configs.RestTemplateConfig
-ru.lukesv.shared.starters.service.configs.ServiceConfig
+ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerConfig
+ru.lukesv.shared.starters.service.validations.ServiceValidationsConfig
