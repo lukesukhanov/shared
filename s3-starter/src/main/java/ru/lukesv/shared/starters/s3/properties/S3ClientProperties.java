@@ -72,9 +72,12 @@ public class S3ClientProperties {
    *
    * @return Максимальное время одной попытки не превышает максимальное время запроса?
    */
-  @AssertTrue(
-      message = "api-call-attempt-timeout must be less than or equal to then api-call-timeout")
+  @AssertTrue(message = "api-call-attempt-timeout must be less than or equal to api-call-timeout")
   boolean isApiCallAttemptTimeoutWithinApiCallTimeout() {
+    if (apiCallTimeout == null || apiCallAttemptTimeout == null) {
+      return true;
+    }
+
     return apiCallAttemptTimeout.compareTo(apiCallTimeout) <= 0;
   }
 

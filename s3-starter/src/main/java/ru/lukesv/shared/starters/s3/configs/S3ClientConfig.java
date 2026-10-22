@@ -14,7 +14,6 @@ import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
 import software.amazon.awssdk.http.apache.ApacheHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.S3Configuration;
 
 /** Конфигурация клиента S3. */
 @AutoConfiguration
@@ -31,13 +30,12 @@ class S3ClientConfig {
   @ConditionalOnMissingBean
   S3Client s3Client(S3ClientProperties s3ClientProperties) {
     return S3Client.builder()
-        .endpointOverride(URI.create(s3ClientProperties.getServerUrl()))
-        .region(Region.of(s3ClientProperties.getRegion()))
         .credentialsProvider(
             StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(
                     s3ClientProperties.getAccessKey(), s3ClientProperties.getSecretKey())))
-        .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
+        .endpointOverride(URI.create(s3ClientProperties.getServerUrl()))
+        .forcePathStyle(true)
         .httpClientBuilder(
             ApacheHttpClient.builder()
                 .connectionTimeout(s3ClientProperties.getConnectionTimeout())
@@ -49,6 +47,7 @@ class S3ClientConfig {
                 clientOverrideConfigurationBuilder
                     .apiCallTimeout(s3ClientProperties.getApiCallTimeout())
                     .apiCallAttemptTimeout(s3ClientProperties.getApiCallAttemptTimeout()))
+        .region(Region.of(s3ClientProperties.getRegion()))
         .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
         .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
         .build();
