@@ -2,9 +2,11 @@ package ru.lukesv.shared.starters.service.controlleradvices;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -13,6 +15,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.ConversionNotSupportedException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
@@ -26,9 +29,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.HttpMessageNotWritableException;
+import org.springframework.stereotype.Controller;
+import org.springframework.util.ClassUtils;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.MethodValidationException;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingMatrixVariableException;
 import org.springframework.web.bind.MissingPathVariableException;
@@ -47,10 +58,14 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.util.DisconnectedClientHelper;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.codes.ServiceError;
@@ -183,6 +198,44 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   }
 
   /**
+   * Относится ли нарушение к параметру метода контроллера, то есть к данным запроса?
+   *
+   * @param violation Нарушение ограничения.
+   * @return Относится ли нарушение к параметру метода контроллера?
+   */
+  private static boolean isControllerParameterViolation(ConstraintViolation<?> violation) {
+    Iterator<Path.Node> nodes = violation.getPropertyPath().iterator();
+    return nodes.hasNext()
+        && nodes.next().getKind() == ElementKind.METHOD
+        && nodes.hasNext()
+        && nodes.next().getKind() == ElementKind.PARAMETER
+        && AnnotatedElementUtils.hasAnnotation(
+            ClassUtils.getUserClass(violation.getRootBeanClass()), Controller.class);
+  }
+
+  /**
+   * Возвращает сервисную ошибку, соответствующую коду ответа.
+   *
+   * @param status Код ответа.
+   * @return Сервисная ошибка.
+   */
+  private static ServiceErrors getServiceErrorByStatus(HttpStatusCode status) {
+    return switch (status.value()) {
+      case 400 -> ServiceErrors.INCORRECT_REQUEST_PARAMETERS;
+      case 404 -> ServiceErrors.RESOURCE_NOT_FOUND;
+      case 405 -> ServiceErrors.METHOD_NOT_SUPPORTED;
+      case 406 -> ServiceErrors.MEDIA_TYPE_NOT_ACCEPTABLE;
+      case 413 -> ServiceErrors.PAYLOAD_TOO_LARGE;
+      case 415 -> ServiceErrors.MEDIA_TYPE_NOT_SUPPORTED;
+      case 503 -> ServiceErrors.SERVICE_UNAVAILABLE;
+      default ->
+          status.is5xxServerError()
+              ? ServiceErrors.INTERNAL_SERVICE_ERROR
+              : ServiceErrors.REQUEST_REJECTED;
+    };
+  }
+
+  /**
    * Возвращает название отсутствующего значения запроса.
    *
    * @param e Исключение об отсутствующем значении.
@@ -261,8 +314,115 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
         request);
   }
 
+  /**
+   * Создаёт ответ с сервисной ошибкой, соответствующей коду ответа. Внутренние ошибки, кроме
+   * временной недоступности сервиса, логируются.
+   *
+   * @param e Перехваченное исключение.
+   * @param headers Заголовки ответа.
+   * @param status Код ответа.
+   * @param request Запрос.
+   * @return Ответ.
+   */
+  private @Nullable ResponseEntity<Object> createServiceErrorResponseByStatus(
+      Exception e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    if (status.is5xxServerError() && status.value() != HttpStatus.SERVICE_UNAVAILABLE.value()) {
+      LOGGER.error("Http request handling failed with unexpected exception", e);
+    }
+
+    return createServiceErrorResponse(
+        e, getServiceErrorByStatus(status), null, headers, status, request);
+  }
+
   // endregion
   // region Protected
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHttpRequestMethodNotSupported(
+      HttpRequestMethodNotSupportedException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHttpMediaTypeNotSupported(
+      HttpMediaTypeNotSupportedException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHttpMediaTypeNotAcceptable(
+      HttpMediaTypeNotAcceptableException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleNoHandlerFoundException(
+      NoHandlerFoundException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleNoResourceFoundException(
+      NoResourceFoundException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleAsyncRequestTimeoutException(
+      AsyncRequestTimeoutException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleErrorResponseException(
+      ErrorResponseException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleMaxUploadSizeExceededException(
+      MaxUploadSizeExceededException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createServiceErrorResponseByStatus(e, headers, status, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleConversionNotSupported(
+      ConversionNotSupportedException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createInternalServiceErrorResponse(e, headers, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleHttpMessageNotWritable(
+      HttpMessageNotWritableException e,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    return createInternalServiceErrorResponse(e, headers, request);
+  }
+
+  @Override
+  protected @Nullable ResponseEntity<Object> handleMethodValidationException(
+      MethodValidationException e, HttpHeaders headers, HttpStatus status, WebRequest request) {
+    return createInternalServiceErrorResponse(e, headers, request);
+  }
 
   @Override
   protected @Nullable ResponseEntity<Object> handleMissingServletRequestParameter(
@@ -413,7 +573,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   // region Exception handlers
 
   /**
-   * Перехватывает исключения, связанные с некорректными параметрами запроса.
+   * Перехватывает исключения, связанные с нарушением ограничений. Нарушения в параметрах методов
+   * контроллеров считаются ошибкой запроса, остальные - внутренней ошибкой сервиса.
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
@@ -423,15 +584,21 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @Nullable ResponseEntity<Object> handleConstraintViolationException(
       ConstraintViolationException e, WebRequest request) {
     Set<ConstraintViolation<?>> violations = e.getConstraintViolations();
+
+    if (violations == null
+        || violations.isEmpty()
+        || !violations.stream()
+            .allMatch(CustomizedResponseEntityExceptionHandler::isControllerParameterViolation)) {
+      return createInternalServiceErrorResponse(e, new HttpHeaders(), request);
+    }
+
     List<String> incorrectValueNames =
-        violations == null
-            ? List.of()
-            : violations.stream()
-                .map(CustomizedResponseEntityExceptionHandler::getViolationPath)
-                .filter(path -> !path.isEmpty())
-                .distinct()
-                .sorted()
-                .toList();
+        violations.stream()
+            .map(CustomizedResponseEntityExceptionHandler::getViolationPath)
+            .filter(path -> !path.isEmpty())
+            .distinct()
+            .sorted()
+            .toList();
     return createServiceErrorResponse(
         e,
         ServiceErrors.INCORRECT_REQUEST_PARAMETERS,

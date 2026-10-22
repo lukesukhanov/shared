@@ -17,10 +17,15 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.stereotype.Controller;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -33,7 +38,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import ru.lukesv.shared.starters.service.codes.ServiceError;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 import tools.jackson.databind.JsonNode;
@@ -69,10 +77,15 @@ class CustomizedResponseEntityExceptionHandlerTest {
         .build();
   }
 
-  private JsonNode performAndReadBody(RequestBuilder request, int expectedStatus) throws Exception {
+  private MockHttpServletResponse perform(RequestBuilder request, int expectedStatus)
+      throws Exception {
     MockHttpServletResponse response = mockMvc.perform(request).andReturn().getResponse();
     assertThat(response.getStatus()).isEqualTo(expectedStatus);
-    return jsonMapper.readTree(response.getContentAsString());
+    return response;
+  }
+
+  private JsonNode performAndReadBody(RequestBuilder request, int expectedStatus) throws Exception {
+    return jsonMapper.readTree(perform(request, expectedStatus).getContentAsString());
   }
 
   record TestBody(@NotBlank String name) {}
@@ -104,13 +117,28 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     @GetMapping("/violation/param")
     void violationParam() throws NoSuchMethodException {
-      throwParameterViolations("create", new Object[] {" "}, String.class);
+      throwParameterViolations(new ValidatedController(), "create", " ");
     }
 
     @GetMapping("/violation/nested")
     void violationNested() throws NoSuchMethodException {
-      Order order = new Order(List.of(new Item(" ")), List.of("ok", " "));
-      throwParameterViolations("update", new Object[] {order}, Order.class);
+      throwParameterViolations(
+          new ValidatedController(),
+          "update",
+          new Order(List.of(new Item(" ")), List.of("ok", " ")));
+    }
+
+    @GetMapping("/violation/service")
+    void violationService() throws NoSuchMethodException {
+      throwParameterViolations(new ValidatedService(), "create", " ");
+    }
+
+    @GetMapping("/violation/return-value")
+    void violationReturnValue() throws NoSuchMethodException {
+      ValidatedController controller = new ValidatedController();
+      Method method = ValidatedController.class.getDeclaredMethod("get");
+      throw new ConstraintViolationException(
+          VALIDATOR.forExecutables().validateReturnValue(controller, method, " "));
     }
 
     @GetMapping("/violation/empty")
@@ -119,12 +147,38 @@ class CustomizedResponseEntityExceptionHandlerTest {
           "ValidatedService.create.name: must not be blank", null);
     }
 
-    private static void throwParameterViolations(
-        String methodName, Object[] args, Class<?>... parameterTypes) throws NoSuchMethodException {
-      Method method = ValidatedService.class.getDeclaredMethod(methodName, parameterTypes);
-      Set<ConstraintViolation<ValidatedService>> violations =
-          VALIDATOR.forExecutables().validateParameters(new ValidatedService(), method, args);
+    @GetMapping("/too-large")
+    void tooLarge() {
+      throw new MaxUploadSizeExceededException(1024);
+    }
+
+    @GetMapping("/timeout")
+    void timeout() {
+      throw new AsyncRequestTimeoutException();
+    }
+
+    @GetMapping("/status/{code}")
+    void status(@PathVariable("code") int code) {
+      throw new ResponseStatusException(HttpStatusCode.valueOf(code), "Secret reason");
+    }
+
+    private static <T> void throwParameterViolations(T target, String methodName, Object arg)
+        throws NoSuchMethodException {
+      Method method = findMethod(target.getClass(), methodName);
+      Set<ConstraintViolation<T>> violations =
+          VALIDATOR.forExecutables().validateParameters(target, method, new Object[] {arg});
       throw new ConstraintViolationException(violations);
+    }
+
+    private static Method findMethod(Class<?> type, String methodName)
+        throws NoSuchMethodException {
+      for (Method method : type.getDeclaredMethods()) {
+        if (method.getName().equals(methodName)) {
+          return method;
+        }
+      }
+
+      throw new NoSuchMethodException(methodName);
     }
   }
 
@@ -132,10 +186,20 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
   record Order(List<@Valid Item> items, List<@NotBlank String> tags) {}
 
-  static class ValidatedService {
+  @Controller
+  static class ValidatedController {
     void create(@NotBlank String name) {}
 
     void update(@Valid Order order) {}
+
+    @NotBlank
+    String get() {
+      return " ";
+    }
+  }
+
+  static class ValidatedService {
+    void create(@NotBlank String name) {}
   }
 
   enum UnknownMessageError implements ServiceError {
@@ -255,13 +319,87 @@ class CustomizedResponseEntityExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("Исключение без нарушений возвращает пустой список и не раскрывает сообщение")
-  void handleConstraintViolation_violationsAreNull_returnsEmptyNames() throws Exception {
-    JsonNode body = performAndReadBody(get("/violation/empty"), 400);
+  @DisplayName("Нарушение ограничения вне контроллера возвращает внутреннюю ошибку")
+  void handleConstraintViolation_violationIsNotInController_returnsInternalError()
+      throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/service"), 500);
 
-    assertThat(body.path("errorCode").asString()).isEqualTo("001.0005");
-    assertThat(body.path("errorData").path("requestParameterNames").isEmpty()).isTrue();
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0001");
+    assertThat(body.has("errorData")).isFalse();
+  }
+
+  @Test
+  @DisplayName(
+      "Нарушение ограничения на возвращаемом значении контроллера возвращает внутреннюю ошибку")
+  void handleConstraintViolation_returnValueIsInvalid_returnsInternalError() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/return-value"), 500);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0001");
+  }
+
+  @Test
+  @DisplayName("Исключение без нарушений возвращает внутреннюю ошибку и не раскрывает сообщение")
+  void handleConstraintViolation_violationsAreNull_returnsInternalError() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/empty"), 500);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0001");
     assertThat(body.toString()).doesNotContain("ValidatedService");
+  }
+
+  @Test
+  @DisplayName("Неподдерживаемый HTTP метод возвращает свой код и заголовок Allow")
+  void handleHttpRequestMethodNotSupported_methodIsWrong_returnsMethodNotSupported()
+      throws Exception {
+    MockHttpServletResponse response = perform(post("/type"), 405);
+
+    assertThat(jsonMapper.readTree(response.getContentAsString()).path("errorCode").asString())
+        .isEqualTo("001.0007");
+    assertThat(response.getHeader(HttpHeaders.ALLOW)).contains("GET");
+  }
+
+  @Test
+  @DisplayName("Неподдерживаемый тип содержимого запроса возвращает свой код")
+  void handleHttpMediaTypeNotSupported_contentTypeIsWrong_returnsMediaTypeNotSupported()
+      throws Exception {
+    JsonNode body =
+        performAndReadBody(post("/body").contentType(MediaType.TEXT_PLAIN).content("text"), 415);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0008");
+  }
+
+  @Test
+  @DisplayName("Запрос к несуществующему пути возвращает ошибку ненайденного ресурса")
+  void handleNoHandlerFound_pathIsUnknown_returnsResourceNotFound() throws Exception {
+    JsonNode body = performAndReadBody(get("/unknown"), 404);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0010");
+  }
+
+  @Test
+  @DisplayName("Превышение размера загрузки возвращает свой код")
+  void handleMaxUploadSizeExceeded_uploadIsTooLarge_returnsPayloadTooLarge() throws Exception {
+    JsonNode body = performAndReadBody(get("/too-large"), 413);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0011");
+  }
+
+  @Test
+  @DisplayName("Таймаут асинхронного запроса возвращает недоступность сервиса")
+  void handleAsyncRequestTimeout_requestTimedOut_returnsServiceUnavailable() throws Exception {
+    JsonNode body = performAndReadBody(get("/timeout"), 503);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0012");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"404, 001.0010", "409, 001.0013", "502, 001.0001", "503, 001.0012"})
+  @DisplayName("ResponseStatusException сохраняет код ответа и не раскрывает причину")
+  void handleErrorResponseException_statusIsSet_returnsServiceErrorByStatus(
+      int status, String errorCode) throws Exception {
+    JsonNode body = performAndReadBody(get("/status/" + status), status);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo(errorCode);
+    assertThat(body.toString()).doesNotContain("Secret reason");
   }
 
   // endregion
