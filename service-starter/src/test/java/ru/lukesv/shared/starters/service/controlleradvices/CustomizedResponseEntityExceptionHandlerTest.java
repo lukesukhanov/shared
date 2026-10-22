@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import ru.lukesv.shared.starters.service.codes.ServiceError;
+import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -80,6 +83,25 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     @GetMapping("/broken")
     void broken(@PathVariable("id") String id) {}
+
+    @GetMapping("/unknown-message")
+    void unknownMessage() {
+      throw new ServiceException(HttpStatus.UNPROCESSABLE_CONTENT, UnknownMessageError.INSTANCE);
+    }
+  }
+
+  enum UnknownMessageError implements ServiceError {
+    INSTANCE;
+
+    @Override
+    public String getCode() {
+      return "999.0001";
+    }
+
+    @Override
+    public String getMessageKey() {
+      return "test.unknownMessage";
+    }
   }
 
   // endregion
@@ -153,6 +175,15 @@ class CustomizedResponseEntityExceptionHandlerTest {
     JsonNode body = performAndReadBody(get("/broken"), 500);
 
     assertThat(body.path("errorCode").asString()).isEqualTo("001.0001");
+  }
+
+  @Test
+  @DisplayName("Сервисная ошибка без сообщения в бандле возвращает свой код и ключ вместо текста")
+  void handleBusinessLogicException_messageIsMissing_returnsServiceError() throws Exception {
+    JsonNode body = performAndReadBody(get("/unknown-message"), 422);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("999.0001");
+    assertThat(body.path("errorMessage").asString()).isEqualTo("test.unknownMessage");
   }
 
   // endregion

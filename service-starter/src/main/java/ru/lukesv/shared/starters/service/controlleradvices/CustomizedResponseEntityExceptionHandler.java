@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.MessageSource;
+import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -49,6 +50,7 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.util.DisconnectedClientHelper;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
+import ru.lukesv.shared.starters.service.codes.ServiceError;
 import ru.lukesv.shared.starters.service.codes.ServiceErrors;
 import ru.lukesv.shared.starters.service.constants.ServiceErrorDataKeys;
 import ru.lukesv.shared.starters.service.dtos.ServiceErrorResponseBodyDTO;
@@ -155,6 +157,23 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   // region Private
 
   /**
+   * Возвращает текст сервисной ошибки для локали запроса.
+   *
+   * @param serviceError Сервисная ошибка.
+   * @return Текст ошибки или ключ текста, если для него нет сообщения.
+   */
+  private String getErrorMessage(ServiceError serviceError) {
+    String messageKey = serviceError.getMessageKey();
+
+    try {
+      return this.messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
+    } catch (NoSuchMessageException e) {
+      LOGGER.warn("Message for service error {} is not found", serviceError.getCode(), e);
+      return messageKey;
+    }
+  }
+
+  /**
    * Создаёт ответ с сервисной ошибкой.
    *
    * @param e Перехваченное исключение.
@@ -172,11 +191,9 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-    String errorMessage =
-        this.messageSource.getMessage(
-            serviceError.getMessageKey(), null, LocaleContextHolder.getLocale());
     ServiceErrorResponseBodyDTO responseBody =
-        ServiceErrorResponseBodyDTO.of(serviceError.getCode(), errorMessage, errorData);
+        ServiceErrorResponseBodyDTO.of(
+            serviceError.getCode(), getErrorMessage(serviceError), errorData);
     return handleExceptionInternal(e, responseBody, headers, status, request);
   }
 
@@ -399,10 +416,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(ServiceException.class)
   @Nullable ResponseEntity<Object> handleBusinessLogicException(
       ServiceException e, WebRequest request) {
-    String errorMessageKey = e.getServiceError().getMessageKey();
-    String errorMessage =
-        this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
-    ServiceErrorResponseBodyDTO responseBody = ServiceErrorResponseBodyDTO.of(e, errorMessage);
+    ServiceErrorResponseBodyDTO responseBody =
+        ServiceErrorResponseBodyDTO.of(e, getErrorMessage(e.getServiceError()));
     return handleExceptionInternal(
         e, responseBody, new HttpHeaders(), e.getHttpStatusCode(), request);
   }
