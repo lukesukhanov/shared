@@ -3,6 +3,7 @@ package ru.lukesv.shared.starters.service.exceptions;
 import java.util.Map;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatusCode;
 import ru.lukesv.shared.starters.service.codes.ServiceError;
 
 /** Исключение, связанное с сервисной ошибкой. */
@@ -10,8 +11,8 @@ import ru.lukesv.shared.starters.service.codes.ServiceError;
 public final class ServiceException extends RuntimeException {
   // region Fields
 
-  /** Код http запроса. */
-  private final int httpStatus;
+  /** Код http ответа. */
+  private final HttpStatusCode httpStatusCode;
 
   /** Сервисная ошибка. */
   private final ServiceError serviceError;
@@ -22,16 +23,16 @@ public final class ServiceException extends RuntimeException {
   // endregion
   // region Constructors
 
-  public ServiceException(int httpStatus, ServiceError serviceError) {
-
-    this(httpStatus, serviceError, null);
+  public ServiceException(HttpStatusCode httpStatusCode, ServiceError serviceError) {
+    this(httpStatusCode, serviceError, null);
   }
 
   public ServiceException(
-      int httpStatus, ServiceError serviceError, @Nullable Map<String, Object> errorData) {
+      HttpStatusCode httpStatusCode,
+      ServiceError serviceError,
+      @Nullable Map<String, Object> errorData) {
     super(serviceError.getMessageKey());
-
-    this.httpStatus = httpStatus;
+    this.httpStatusCode = httpStatusCode;
     this.serviceError = serviceError;
     this.errorData = errorData;
   }

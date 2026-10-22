@@ -8,12 +8,15 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
 /** Аспект для использования оптимистического лока через аннотацию. */
 @Aspect
+@Order(Ordered.HIGHEST_PRECEDENCE + 100)
 @Component
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class OptimisticLockAspect {
@@ -40,7 +43,7 @@ final class OptimisticLockAspect {
     MethodSignature methodSignature = (MethodSignature) joinPoint.getSignature();
     Class<?> returnType = methodSignature.getReturnType();
 
-    if (!Set.of(int.class, long.class).contains(returnType)) {
+    if (!Set.of(int.class, Integer.class, long.class, Long.class).contains(returnType)) {
       throw new IllegalStateException(
           "Annotation @OptimisticLock is applied to method %s with unsupported return type %s"
               .formatted(methodSignature, returnType));
@@ -48,8 +51,8 @@ final class OptimisticLockAspect {
 
     Object returnedValue = joinPoint.proceed();
     boolean returnedValueEqualsToZero =
-        (returnType == int.class && (int) returnedValue == 0)
-            || (returnType == long.class && (long) returnedValue == 0L);
+        (Set.of(int.class, Integer.class).contains(returnType) && (int) returnedValue == 0)
+            || (Set.of(long.class, Long.class).contains(returnType) && (long) returnedValue == 0L);
 
     if (returnedValueEqualsToZero) {
       throw new OutdatedDataVersionException();

@@ -1,6 +1,7 @@
 package ru.lukesv.shared.starters.service.validations;
 
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import ru.lukesv.shared.starters.service.codes.ServiceErrors;
@@ -21,8 +22,7 @@ public class ServiceValidations {
    */
   public void requireNotOutdatedVersion(long actualVersion, long specifiedVersion) {
     if (specifiedVersion != actualVersion) {
-      throw new ServiceException(
-          HttpStatus.BAD_REQUEST.value(), ServiceErrors.OUTDATED_DATA_VERSION);
+      throw new ServiceException(HttpStatus.BAD_REQUEST, ServiceErrors.OUTDATED_DATA_VERSION);
     }
   }
 
@@ -33,10 +33,10 @@ public class ServiceValidations {
    * @param paramValue Значение параметра.
    * @throws ServiceException В случае ошибки валидации.
    */
-  public void requireNotBlankRequestParam(String paramName, String paramValue) {
+  public void requireNotBlankRequestParam(String paramName, @Nullable String paramValue) {
     if (paramValue == null || paramValue.isBlank()) {
       throw new ServiceException(
-          HttpStatus.BAD_REQUEST.value(),
+          HttpStatus.BAD_REQUEST,
           ServiceErrors.BLANK_STRING_PARAMETER,
           Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, paramName));
     }

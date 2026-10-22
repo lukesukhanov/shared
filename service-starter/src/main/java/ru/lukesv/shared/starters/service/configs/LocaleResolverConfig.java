@@ -3,6 +3,7 @@ package ru.lukesv.shared.starters.service.configs;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.LocaleResolver;
@@ -19,6 +20,7 @@ class LocaleResolverConfig {
    * @return Настройщик локалей.
    */
   @Bean
+  @ConditionalOnMissingBean
   LocaleResolver localeResolver() {
     AcceptHeaderLocaleResolver resolver = new AcceptHeaderLocaleResolver();
     resolver.setDefaultLocale(Locale.forLanguageTag("ru"));

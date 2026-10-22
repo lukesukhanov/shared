@@ -7,7 +7,6 @@ import java.util.Set;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -100,13 +99,15 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     String errorMessage =
         this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
     List<String> incorrectFields =
-        e.getBindingResult().getFieldErrors().stream().map(FieldError::getField).toList();
+        e.getBindingResult().getFieldErrors().stream()
+            .map(FieldError::getField)
+            .distinct()
+            .toList();
     ServiceErrorResponseBodyDTO responseBody =
         ServiceErrorResponseBodyDTO.of(
             errorCode,
             errorMessage,
-            Map.of(
-                ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, StringUtils.join(incorrectFields)));
+            Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, incorrectFields));
     return handleExceptionInternal(e, responseBody, headers, HttpStatus.BAD_REQUEST, request);
   }
 
@@ -123,8 +124,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(ConstraintViolationException.class)
   @Nullable ResponseEntity<Object> handleConstraintViolationException(
       ConstraintViolationException e, WebRequest request) {
-    String errorCode = ServiceErrors.INCORRECT_REQUEST_FORMAT.getCode();
-    String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_FORMAT.getMessageKey();
+    String errorCode = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getCode();
+    String errorMessageKey = ServiceErrors.INCORRECT_REQUEST_PARAMETERS.getMessageKey();
     String errorMessage =
         this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
     ServiceErrorResponseBodyDTO responseBody =
@@ -151,7 +152,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     ServiceErrorResponseBodyDTO responseBody =
         ServiceErrorResponseBodyDTO.of(errorCode, errorMessage);
     return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
+        e, responseBody, new HttpHeaders(), HttpStatus.CONFLICT, request);
   }
 
   /**
@@ -169,7 +170,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
         this.messageSource.getMessage(errorMessageKey, null, LocaleContextHolder.getLocale());
     ServiceErrorResponseBodyDTO responseBody = ServiceErrorResponseBodyDTO.of(e, errorMessage);
     return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), HttpStatus.valueOf(e.getHttpStatus()), request);
+        e, responseBody, new HttpHeaders(), e.getHttpStatusCode(), request);
   }
 
   /**
