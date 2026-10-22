@@ -11,7 +11,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(libs.version("java").toInt())
+        languageVersion = JavaLanguageVersion.of(versionCatalog.version("java").toInt())
     }
     withSourcesJar()
 }
@@ -34,7 +34,7 @@ publishing {
 
 spotless {
     java {
-        googleJavaFormat(libs.version("google-java-format"))
+        googleJavaFormat(versionCatalog.version("google-java-format"))
     }
 }
 
@@ -60,10 +60,10 @@ testing {
 }
 
 dependencies {
-    api(platform(libs.library("spring-boot-dependencies")))
-    api(libs.library("jspecify"))
-    errorprone(libs.library("errorprone-core"))
-    errorprone(libs.library("nullaway"))
-    testImplementation(libs.library("assertj-core"))
-    testImplementation(libs.library("equalsverifier"))
+    api(platform(versionCatalog.library("spring-boot-dependencies")))
+    api(versionCatalog.library("jspecify"))
+    errorprone(versionCatalog.library("errorprone-core"))
+    errorprone(versionCatalog.library("nullaway"))
+    testImplementation(versionCatalog.library("assertj-core"))
+    testImplementation(versionCatalog.library("equalsverifier"))
 }

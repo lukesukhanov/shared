@@ -5,7 +5,7 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.the
 
-internal val Project.libs: VersionCatalog
+internal val Project.versionCatalog: VersionCatalog
     get() = the<VersionCatalogsExtension>().named("libs")
 
 internal fun VersionCatalog.library(alias: String): Provider<MinimalExternalModuleDependency> =
