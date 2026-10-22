@@ -23,7 +23,7 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless-plugin" }
 apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3" }
 apache-commons-text = { group = "org.apache.commons", name = "commons-text", version.ref = "apache-commons-text" }
 assertj-core = { group = "org.assertj", name = "assertj-core" }
-aws-apache-client = { group = "software.amazon.awssdk", name = "apache-client" }
+aws-apache-client = { group = "software.amazon.awssdk", name = "apache5-client" }
 aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws-bom" }
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
 equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", version.ref = "equalsverifier" }
