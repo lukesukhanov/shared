@@ -5,9 +5,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -33,6 +40,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class CustomizedResponseEntityExceptionHandlerTest {
+  // region Constants
+
+  private static final Validator VALIDATOR =
+      Validation.buildDefaultValidatorFactory().getValidator();
+
+  // endregion
   // region Fields
 
   private final MockMvc mockMvc = createMockMvc();
@@ -88,6 +101,41 @@ class CustomizedResponseEntityExceptionHandlerTest {
     void unknownMessage() {
       throw new ServiceException(HttpStatus.UNPROCESSABLE_CONTENT, UnknownMessageError.INSTANCE);
     }
+
+    @GetMapping("/violation/param")
+    void violationParam() throws NoSuchMethodException {
+      throwParameterViolations("create", new Object[] {" "}, String.class);
+    }
+
+    @GetMapping("/violation/nested")
+    void violationNested() throws NoSuchMethodException {
+      Order order = new Order(List.of(new Item(" ")), List.of("ok", " "));
+      throwParameterViolations("update", new Object[] {order}, Order.class);
+    }
+
+    @GetMapping("/violation/empty")
+    void violationEmpty() {
+      throw new ConstraintViolationException(
+          "ValidatedService.create.name: must not be blank", null);
+    }
+
+    private static void throwParameterViolations(
+        String methodName, Object[] args, Class<?>... parameterTypes) throws NoSuchMethodException {
+      Method method = ValidatedService.class.getDeclaredMethod(methodName, parameterTypes);
+      Set<ConstraintViolation<ValidatedService>> violations =
+          VALIDATOR.forExecutables().validateParameters(new ValidatedService(), method, args);
+      throw new ConstraintViolationException(violations);
+    }
+  }
+
+  record Item(@NotBlank String title) {}
+
+  record Order(List<@Valid Item> items, List<@NotBlank String> tags) {}
+
+  static class ValidatedService {
+    void create(@NotBlank String name) {}
+
+    void update(@Valid Order order) {}
   }
 
   enum UnknownMessageError implements ServiceError {
@@ -184,6 +232,36 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     assertThat(body.path("errorCode").asString()).isEqualTo("999.0001");
     assertThat(body.path("errorMessage").asString()).isEqualTo("test.unknownMessage");
+  }
+
+  @Test
+  @DisplayName("Нарушение ограничения на параметре метода возвращает название параметра без метода")
+  void handleConstraintViolation_paramIsInvalid_returnsParamName() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/param"), 400);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0005");
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"name\"]");
+    assertThat(body.path("errorData").has("errorMessage")).isFalse();
+  }
+
+  @Test
+  @DisplayName("Нарушения во вложенных объектах возвращают пути до полей без метода и параметра")
+  void handleConstraintViolation_nestedValuesAreInvalid_returnsFieldPaths() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/nested"), 400);
+
+    assertThat(body.path("errorData").path("requestParameterNames").toString())
+        .isEqualTo("[\"items[0].title\",\"tags[1]\"]");
+  }
+
+  @Test
+  @DisplayName("Исключение без нарушений возвращает пустой список и не раскрывает сообщение")
+  void handleConstraintViolation_violationsAreNull_returnsEmptyNames() throws Exception {
+    JsonNode body = performAndReadBody(get("/violation/empty"), 400);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0005");
+    assertThat(body.path("errorData").path("requestParameterNames").isEmpty()).isTrue();
+    assertThat(body.toString()).doesNotContain("ValidatedService");
   }
 
   // endregion

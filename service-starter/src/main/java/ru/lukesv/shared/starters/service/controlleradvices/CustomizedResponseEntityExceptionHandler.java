@@ -1,7 +1,10 @@
 package ru.lukesv.shared.starters.service.controlleradvices;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -136,6 +139,47 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     }
 
     return Stream.of(getRequestValueName(result.getMethodParameter()));
+  }
+
+  /**
+   * Возвращает путь до некорректного значения без названий методов, чтобы не раскрывать их клиенту.
+   *
+   * @param violation Нарушение ограничения.
+   * @return Путь до значения или пустая строка, если ограничение относится к объекту целиком.
+   */
+  private static String getViolationPath(ConstraintViolation<?> violation) {
+    List<Path.Node> nodes = new ArrayList<>();
+    violation.getPropertyPath().forEach(nodes::add);
+    StringBuilder path = new StringBuilder();
+
+    for (int i = 0; i < nodes.size(); i++) {
+      Path.Node node = nodes.get(i);
+
+      if (node.isInIterable()) {
+        Object position = node.getIndex() != null ? node.getIndex() : node.getKey();
+        path.append('[').append(position != null ? position : "").append(']');
+      }
+
+      boolean hidden =
+          switch (node.getKind()) {
+            case METHOD, CONSTRUCTOR, RETURN_VALUE, CROSS_PARAMETER, CONTAINER_ELEMENT, BEAN ->
+                true;
+            case PARAMETER -> i < nodes.size() - 1;
+            case PROPERTY -> false;
+          };
+
+      if (hidden || node.getName() == null) {
+        continue;
+      }
+
+      if (!path.isEmpty()) {
+        path.append('.');
+      }
+
+      path.append(node.getName());
+    }
+
+    return path.toString();
   }
 
   /**
@@ -378,10 +422,20 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(ConstraintViolationException.class)
   @Nullable ResponseEntity<Object> handleConstraintViolationException(
       ConstraintViolationException e, WebRequest request) {
+    Set<ConstraintViolation<?>> violations = e.getConstraintViolations();
+    List<String> incorrectValueNames =
+        violations == null
+            ? List.of()
+            : violations.stream()
+                .map(CustomizedResponseEntityExceptionHandler::getViolationPath)
+                .filter(path -> !path.isEmpty())
+                .distinct()
+                .sorted()
+                .toList();
     return createServiceErrorResponse(
         e,
         ServiceErrors.INCORRECT_REQUEST_PARAMETERS,
-        Map.of(ServiceErrorDataKeys.ERROR_MESSAGE, e.getMessage()),
+        Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAMES, incorrectValueNames),
         new HttpHeaders(),
         HttpStatus.BAD_REQUEST,
         request);
