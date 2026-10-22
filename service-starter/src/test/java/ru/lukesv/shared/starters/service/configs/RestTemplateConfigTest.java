@@ -40,5 +40,18 @@ class RestTemplateConfigTest {
             });
   }
 
+  @Test
+  @DisplayName(
+      "Без RestTemplateBuilder автоконфигурация не создаёт RestTemplate и не ломает контекст")
+  void restTemplate_builderIsMissing_backsOff() {
+    new ApplicationContextRunner()
+        .withConfiguration(AutoConfigurations.of(RestTemplateConfig.class))
+        .run(
+            context -> {
+              assertThat(context).hasNotFailed();
+              assertThat(context).doesNotHaveBean(RestTemplate.class);
+            });
+  }
+
   // endregion
 }

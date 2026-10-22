@@ -2,8 +2,12 @@ package ru.lukesv.shared.starters.service.aspects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -45,6 +49,31 @@ class OptimisticLockMethodsValidatorTest {
   static class UnsupportedRepository {
     @OptimisticLock
     public void update() {}
+  }
+
+  static class PrivateMethodRepository {
+    public int update() {
+      return doUpdate();
+    }
+
+    @OptimisticLock
+    private int doUpdate() {
+      return 1;
+    }
+  }
+
+  static class FinalMethodRepository {
+    @OptimisticLock
+    public final int update() {
+      return 1;
+    }
+  }
+
+  static class StaticMethodRepository {
+    @OptimisticLock
+    public static int update() {
+      return 1;
+    }
   }
 
   interface UnsupportedRepositoryApi {
@@ -96,6 +125,30 @@ class OptimisticLockMethodsValidatorTest {
                     .rootCause()
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("UnsupportedRepositoryImpl.update()"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("notInterceptedMethods")
+  @DisplayName("Метод, который AOP прокси не перехватывает, не даёт контексту подняться")
+  void postProcessAfterInitialization_methodIsNotIntercepted_contextFails(
+      Class<?> repositoryType, String expectedMessage) {
+    contextRunner
+        .withBean(repositoryType)
+        .run(
+            context ->
+                assertThat(context)
+                    .getFailure()
+                    .rootCause()
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining(repositoryType.getSimpleName())
+                    .hasMessageContaining(expectedMessage));
+  }
+
+  static Stream<Arguments> notInterceptedMethods() {
+    return Stream.of(
+        Arguments.of(PrivateMethodRepository.class, "private and static methods"),
+        Arguments.of(FinalMethodRepository.class, "final methods"),
+        Arguments.of(StaticMethodRepository.class, "private and static methods"));
   }
 
   // endregion

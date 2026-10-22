@@ -29,14 +29,18 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -45,6 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,6 +69,7 @@ import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@ExtendWith(OutputCaptureExtension.class)
 class CustomizedResponseEntityExceptionHandlerTest {
   // region Constants
 
@@ -211,6 +217,16 @@ class CustomizedResponseEntityExceptionHandlerTest {
       throw new TestAuthenticationException();
     }
 
+    @GetMapping("/service-error/{code}")
+    void serviceError(@PathVariable("code") int code) {
+      throw new ServiceException(HttpStatusCode.valueOf(code), UnknownMessageError.INSTANCE);
+    }
+
+    @GetMapping("/error-response")
+    void errorResponse() {
+      throw new TooManyRequestsException();
+    }
+
     @GetMapping("/teapot")
     void teapot() {
       throw new TeapotException();
@@ -326,6 +342,25 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
   @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
   static class TeapotException extends RuntimeException {}
+
+  static class TooManyRequestsException extends RuntimeException implements ErrorResponse {
+    @Override
+    public HttpStatusCode getStatusCode() {
+      return HttpStatus.TOO_MANY_REQUESTS;
+    }
+
+    @Override
+    public HttpHeaders getHeaders() {
+      HttpHeaders headers = new HttpHeaders();
+      headers.set(HttpHeaders.RETRY_AFTER, "10");
+      return headers;
+    }
+
+    @Override
+    public ProblemDetail getBody() {
+      return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Secret detail");
+    }
+  }
 
   enum UnknownMessageError implements ServiceError {
     INSTANCE;
@@ -601,11 +636,43 @@ class CustomizedResponseEntityExceptionHandlerTest {
   }
 
   @Test
-  @DisplayName("Исключение с @ResponseStatus обрабатывается Spring со статусом из аннотации")
-  void handleUnexpectedException_exceptionHasResponseStatus_usesAnnotatedStatus() throws Exception {
-    MockHttpServletResponse response = perform(get("/teapot"), 418);
+  @DisplayName("Исключение с @ResponseStatus возвращает тело с ошибкой и статус из аннотации")
+  void handleUnexpectedException_exceptionHasResponseStatus_returnsServiceErrorByStatus()
+      throws Exception {
+    JsonNode body = performAndReadBody(get("/teapot"), 418);
 
-    assertThat(response.getContentAsString()).isEmpty();
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0013");
+  }
+
+  @Test
+  @DisplayName("Реализация ErrorResponse возвращает свой статус и заголовки без деталей ошибки")
+  void handleUnexpectedException_exceptionIsErrorResponse_usesItsStatusAndHeaders()
+      throws Exception {
+    MockHttpServletResponse response = perform(get("/error-response"), 429);
+
+    assertThat(jsonMapper.readTree(response.getContentAsString()).path("errorCode").asString())
+        .isEqualTo("001.0013");
+    assertThat(response.getHeader(HttpHeaders.RETRY_AFTER)).isEqualTo("10");
+    assertThat(response.getContentAsString()).doesNotContain("Secret detail");
+  }
+
+  @Test
+  @DisplayName("ServiceException с кодом внутренней ошибки логируется")
+  void handleBusinessLogicException_statusIsServerError_logsError(CapturedOutput output)
+      throws Exception {
+    perform(get("/service-error/500"), 500);
+
+    assertThat(output).contains("Http request handling failed with unexpected exception");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {400, 503})
+  @DisplayName("ServiceException с кодом ошибки клиента или недоступности сервиса не логируется")
+  void handleBusinessLogicException_statusIsNotInternalError_doesNotLogError(
+      int status, CapturedOutput output) throws Exception {
+    perform(get("/service-error/" + status), status);
+
+    assertThat(output).doesNotContain("Http request handling failed with unexpected exception");
   }
 
   @Test
@@ -622,6 +689,27 @@ class CustomizedResponseEntityExceptionHandlerTest {
     MockHttpServletResponse response = perform(get("/json").accept("text/csv"), 406);
 
     assertThat(response.getContentAsString()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"text/csv", "not a media type"})
+  @DisplayName("Если клиент не принимает JSON, ошибка возвращается со своим статусом без тела")
+  void handleBusinessLogicException_acceptIsNotJson_returnsStatusWithoutBody(String accept)
+      throws Exception {
+    MockHttpServletResponse response =
+        perform(get("/service-error/422").header(HttpHeaders.ACCEPT, accept), 422);
+
+    assertThat(response.getContentAsString()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"application/json", "*/*", "text/html, */*;q=0.8"})
+  @DisplayName("Если клиент принимает JSON, ошибка возвращается с телом")
+  void handleBusinessLogicException_acceptAllowsJson_returnsBody(String accept) throws Exception {
+    JsonNode body =
+        performAndReadBody(get("/service-error/422").header(HttpHeaders.ACCEPT, accept), 422);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("999.0001");
   }
 
   // endregion

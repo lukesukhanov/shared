@@ -30,6 +30,8 @@ import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.HttpMessageNotWritableException;
@@ -40,6 +42,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.validation.method.MethodValidationException;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -349,8 +352,68 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     };
   }
 
+  /**
+   * Может ли клиент принять тело ответа в формате JSON?
+   *
+   * @param request Запрос.
+   * @return Может ли клиент принять JSON? Без заголовка Accept считается, что может.
+   */
+  private static boolean acceptsJson(WebRequest request) {
+    String accept = request.getHeader(HttpHeaders.ACCEPT);
+
+    if (accept == null || accept.isBlank()) {
+      return true;
+    }
+
+    try {
+      return MediaType.parseMediaTypes(accept).stream()
+          .anyMatch(mediaType -> mediaType.isCompatibleWith(MediaType.APPLICATION_JSON));
+    } catch (InvalidMediaTypeException e) {
+      return false;
+    }
+  }
+
+  /**
+   * Логирует исключение, если код ответа означает внутреннюю ошибку. Временная недоступность
+   * сервиса не логируется.
+   *
+   * @param e Перехваченное исключение.
+   * @param status Код ответа.
+   */
+  private static void logIfInternalError(Exception e, HttpStatusCode status) {
+    if (status.is5xxServerError() && status.value() != HttpStatus.SERVICE_UNAVAILABLE.value()) {
+      LOGGER.error("Http request handling failed with unexpected exception", e);
+    }
+  }
+
   // endregion
   // region Private
+
+  /**
+   * Создаёт ответ. Если клиент не принимает JSON, тело не добавляется, чтобы не было ошибки при его
+   * записи.
+   *
+   * @param e Перехваченное исключение.
+   * @param body Тело ответа.
+   * @param headers Заголовки ответа.
+   * @param status Код ответа.
+   * @param request Запрос.
+   * @return Ответ.
+   */
+  private @Nullable ResponseEntity<Object> createResponse(
+      Exception e,
+      ServiceErrorResponseBodyDTO body,
+      HttpHeaders headers,
+      HttpStatusCode status,
+      WebRequest request) {
+    ResponseEntity<Object> response = handleExceptionInternal(e, body, headers, status, request);
+
+    if (response == null || acceptsJson(request)) {
+      return response;
+    }
+
+    return ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders()).build();
+  }
 
   /**
    * Возвращает текст сервисной ошибки для локали запроса.
@@ -390,7 +453,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
     ServiceErrorResponseBodyDTO responseBody =
         ServiceErrorResponseBodyDTO.of(
             serviceError.getCode(), getErrorMessage(serviceError), errorData);
-    return handleExceptionInternal(e, responseBody, headers, status, request);
+    return createResponse(e, responseBody, headers, status, request);
   }
 
   /**
@@ -403,7 +466,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    */
   private @Nullable ResponseEntity<Object> createInternalServiceErrorResponse(
       Exception e, HttpHeaders headers, WebRequest request) {
-    LOGGER.error("Http request handling failed with unexpected exception", e);
+    logIfInternalError(e, HttpStatus.INTERNAL_SERVER_ERROR);
     return createServiceErrorResponse(
         e,
         ServiceErrors.INTERNAL_SERVICE_ERROR,
@@ -425,10 +488,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
    */
   private @Nullable ResponseEntity<Object> createServiceErrorResponseByStatus(
       Exception e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-    if (status.is5xxServerError() && status.value() != HttpStatus.SERVICE_UNAVAILABLE.value()) {
-      LOGGER.error("Http request handling failed with unexpected exception", e);
-    }
-
+    logIfInternalError(e, status);
     return createServiceErrorResponse(
         e, getServiceErrorByStatus(status), null, headers, status, request);
   }
@@ -735,7 +795,8 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   }
 
   /**
-   * Перехватывает исключения, связанные с бизнес логикой.
+   * Перехватывает исключения, связанные с бизнес логикой. Исключения с кодом внутренней ошибки
+   * логируются.
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
@@ -744,30 +805,44 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   @ExceptionHandler(ServiceException.class)
   @Nullable ResponseEntity<Object> handleBusinessLogicException(
       ServiceException e, WebRequest request) {
+    logIfInternalError(e, e.getHttpStatusCode());
     ServiceErrorResponseBodyDTO responseBody =
         ServiceErrorResponseBodyDTO.of(e, getErrorMessage(e.getServiceError()));
-    return handleExceptionInternal(
-        e, responseBody, new HttpHeaders(), e.getHttpStatusCode(), request);
+    return createResponse(e, responseBody, new HttpHeaders(), e.getHttpStatusCode(), request);
   }
 
   /**
-   * Перехватывает остальные исключения.
+   * Перехватывает остальные исключения. Исключения Spring Security передаются дальше, чтобы их
+   * обработали фильтры безопасности. Для исключений с {@link ResponseStatus} и реализаций {@link
+   * ErrorResponse} используется их код ответа, для остальных - внутренняя ошибка сервиса.
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.
    * @return Тело ответа.
-   * @throws Exception Исключения, которые должны обработать другие механизмы.
+   * @throws Exception Исключения Spring Security.
    */
   @ExceptionHandler(Exception.class)
   @Nullable ResponseEntity<Object> handleUnexpectedException(Exception e, WebRequest request)
       throws Exception {
-    if (isSecurityException(e)
-        || AnnotatedElementUtils.hasAnnotation(e.getClass(), ResponseStatus.class)) {
+    if (isSecurityException(e)) {
       throw e;
     }
 
     if (DisconnectedClientHelper.isClientDisconnectedException(e)) {
       return null;
+    }
+
+    ResponseStatus responseStatus =
+        AnnotatedElementUtils.findMergedAnnotation(e.getClass(), ResponseStatus.class);
+
+    if (responseStatus != null) {
+      return createServiceErrorResponseByStatus(
+          e, new HttpHeaders(), responseStatus.code(), request);
+    }
+
+    if (e instanceof ErrorResponse errorResponse) {
+      return createServiceErrorResponseByStatus(
+          e, errorResponse.getHeaders(), errorResponse.getStatusCode(), request);
     }
 
     return createInternalServiceErrorResponse(e, new HttpHeaders(), request);
