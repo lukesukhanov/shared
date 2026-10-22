@@ -21,6 +21,26 @@ class ServiceValidationsTest {
 
   // endregion
   // region Tests
+  // region requireNotOutdatedVersion
+
+  @Test
+  @DisplayName("Совпадающая версия данных проходит проверку")
+  void requireNotOutdatedVersion_versionsAreEqual_doesNotThrow() {
+    assertThatCode(() -> serviceValidations.requireNotOutdatedVersion(3L, 3L))
+        .doesNotThrowAnyException();
+  }
+
+  @ParameterizedTest
+  @ValueSource(longs = {2L, 4L})
+  @DisplayName("Несовпадающая версия данных приводит к ошибке устаревшей версии")
+  void requireNotOutdatedVersion_versionsDiffer_throwsOutdatedDataVersion(long specifiedVersion) {
+    assertThatThrownBy(() -> serviceValidations.requireNotOutdatedVersion(3L, specifiedVersion))
+        .isInstanceOfSatisfying(
+            ServiceException.class,
+            e -> assertThat(e.getServiceError()).isEqualTo(ServiceErrors.OUTDATED_DATA_VERSION));
+  }
+
+  // endregion
   // region requireNotBlankRequestParam
 
   @Test

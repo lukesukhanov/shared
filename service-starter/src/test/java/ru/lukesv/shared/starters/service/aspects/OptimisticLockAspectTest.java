@@ -17,8 +17,8 @@ class OptimisticLockAspectTest {
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
-          .withConfiguration(AutoConfigurations.of(AopAutoConfiguration.class))
-          .withBean(OptimisticLockAspect.class)
+          .withConfiguration(
+              AutoConfigurations.of(AopAutoConfiguration.class, OptimisticLockConfig.class))
           .withBean(TestRepository.class);
 
   // endregion

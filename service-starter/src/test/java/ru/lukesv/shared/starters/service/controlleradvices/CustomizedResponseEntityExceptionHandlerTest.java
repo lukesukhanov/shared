@@ -1,6 +1,7 @@
 package ru.lukesv.shared.starters.service.controlleradvices;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,6 +19,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraintvalidation.SupportedValidationTarget;
 import jakarta.validation.constraintvalidation.ValidationTarget;
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -29,12 +31,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
@@ -47,11 +52,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import ru.lukesv.shared.exceptions.OutdatedDataVersionException;
 import ru.lukesv.shared.starters.service.codes.ServiceError;
 import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 import tools.jackson.databind.JsonNode;
@@ -184,6 +191,41 @@ class CustomizedResponseEntityExceptionHandlerTest {
       throw new AsyncRequestTimeoutException();
     }
 
+    @GetMapping("/outdated")
+    void outdated() {
+      throw new OutdatedDataVersionException();
+    }
+
+    @GetMapping("/unexpected")
+    void unexpected() {
+      throw new IllegalStateException("Secret details");
+    }
+
+    @GetMapping("/access-denied")
+    void accessDenied() {
+      throw new AccessDeniedException("Access denied");
+    }
+
+    @GetMapping("/authentication")
+    void authentication() {
+      throw new TestAuthenticationException();
+    }
+
+    @GetMapping("/teapot")
+    void teapot() {
+      throw new TeapotException();
+    }
+
+    @GetMapping("/disconnected")
+    void disconnected() throws IOException {
+      throw new IOException("Broken pipe");
+    }
+
+    @GetMapping(value = "/json", produces = MediaType.APPLICATION_JSON_VALUE)
+    String json() {
+      return "{}";
+    }
+
     @GetMapping("/status/{code}")
     void status(@PathVariable("code") int code) {
       throw new ResponseStatusException(HttpStatusCode.valueOf(code), "Secret reason");
@@ -275,6 +317,15 @@ class CustomizedResponseEntityExceptionHandlerTest {
   static class ValidatedService {
     void create(@NotBlank String name) {}
   }
+
+  static class TestAuthenticationException extends AuthenticationException {
+    TestAuthenticationException() {
+      super("Bad credentials");
+    }
+  }
+
+  @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
+  static class TeapotException extends RuntimeException {}
 
   enum UnknownMessageError implements ServiceError {
     INSTANCE;
@@ -520,6 +571,57 @@ class CustomizedResponseEntityExceptionHandlerTest {
 
     assertThat(body.path("errorData").path("requestParameterNames").toString())
         .isEqualTo("[\"from_value\",\"to_value\"]");
+  }
+
+  @Test
+  @DisplayName("Устаревшая версия данных возвращает 409 и код устаревшей версии")
+  void handleOutdatedDataException_versionIsOutdated_returnsConflict() throws Exception {
+    JsonNode body = performAndReadBody(get("/outdated"), 409);
+
+    assertThat(body.path("errorCode").asString()).isEqualTo("001.0002");
+  }
+
+  @Test
+  @DisplayName("Непредвиденное исключение возвращает внутреннюю ошибку без деталей исключения")
+  void handleUnexpectedException_exceptionIsUnexpected_returnsInternalError() throws Exception {
+    MockHttpServletResponse response = perform(get("/unexpected"), 500);
+
+    assertThat(jsonMapper.readTree(response.getContentAsString()).path("errorCode").asString())
+        .isEqualTo("001.0001");
+    assertThat(response.getContentAsString()).doesNotContain("Secret details");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/access-denied", "/authentication"})
+  @DisplayName("Исключения Spring Security и их наследники передаются дальше без обработки")
+  void handleUnexpectedException_exceptionIsSecurity_rethrows(String path) {
+    assertThatThrownBy(() -> mockMvc.perform(get(path)))
+        .rootCause()
+        .isInstanceOfAny(AccessDeniedException.class, AuthenticationException.class);
+  }
+
+  @Test
+  @DisplayName("Исключение с @ResponseStatus обрабатывается Spring со статусом из аннотации")
+  void handleUnexpectedException_exceptionHasResponseStatus_usesAnnotatedStatus() throws Exception {
+    MockHttpServletResponse response = perform(get("/teapot"), 418);
+
+    assertThat(response.getContentAsString()).isEmpty();
+  }
+
+  @Test
+  @DisplayName("Отключение клиента не логируется как ошибка и не формирует тело ответа")
+  void handleUnexpectedException_clientDisconnected_returnsEmptyResponse() throws Exception {
+    MockHttpServletResponse response = perform(get("/disconnected"), 200);
+
+    assertThat(response.getContentAsString()).isEmpty();
+  }
+
+  @Test
+  @DisplayName("Если клиент не принимает JSON, возвращается 406 без тела")
+  void handleHttpMediaTypeNotAcceptable_acceptIsNotJson_returnsNotAcceptable() throws Exception {
+    MockHttpServletResponse response = perform(get("/json").accept("text/csv"), 406);
+
+    assertThat(response.getContentAsString()).isEmpty();
   }
 
   // endregion

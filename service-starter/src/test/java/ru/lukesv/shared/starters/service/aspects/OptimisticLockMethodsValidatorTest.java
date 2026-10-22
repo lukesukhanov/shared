@@ -14,9 +14,8 @@ class OptimisticLockMethodsValidatorTest {
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
-          .withConfiguration(AutoConfigurations.of(AopAutoConfiguration.class))
-          .withBean(OptimisticLockAspect.class)
-          .withBean(OptimisticLockMethodsValidator.class);
+          .withConfiguration(
+              AutoConfigurations.of(AopAutoConfiguration.class, OptimisticLockConfig.class));
 
   // endregion
   // region Test sources
