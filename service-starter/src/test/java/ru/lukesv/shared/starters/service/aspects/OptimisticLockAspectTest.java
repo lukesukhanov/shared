@@ -3,6 +3,7 @@ package ru.lukesv.shared.starters.service.aspects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.lang.reflect.Proxy;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,35 @@ class OptimisticLockAspectTest {
     public @Nullable Long updateLong(@Nullable Long updatedRows) {
       return updatedRows;
     }
+  }
+
+  static class BaseRepository {
+    @OptimisticLock
+    public int update(int updatedRows) {
+      return updatedRows;
+    }
+  }
+
+  static class InheritingRepository extends BaseRepository {}
+
+  /** Интерфейс бина, который сам является JDK прокси, как репозитории Spring Data. */
+  public interface ProxyRepositoryApi {
+    @OptimisticLock
+    int update(int updatedRows);
+  }
+
+  static ProxyRepositoryApi createJdkProxyRepository() {
+    return (ProxyRepositoryApi)
+        Proxy.newProxyInstance(
+            ProxyRepositoryApi.class.getClassLoader(),
+            new Class<?>[] {ProxyRepositoryApi.class},
+            (proxy, method, args) ->
+                switch (method.getName()) {
+                  case "update" -> args[0];
+                  case "hashCode" -> System.identityHashCode(proxy);
+                  case "equals" -> proxy == args[0];
+                  default -> "ProxyRepositoryApi";
+                });
   }
 
   // endregion
@@ -73,6 +103,35 @@ class OptimisticLockAspectTest {
             assertThatThrownBy(() -> context.getBean(TestRepository.class).updateLong(null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("updateLong"));
+  }
+
+  @Test
+  @DisplayName("Аннотированный метод родителя, который не переопределён, перехватывается")
+  void checkOptimisticLockAdvice_annotatedMethodIsInherited_throwsOutdatedDataVersion() {
+    contextRunner
+        .withBean(InheritingRepository.class)
+        .run(
+            context ->
+                assertThatThrownBy(() -> context.getBean(InheritingRepository.class).update(0))
+                    .isInstanceOf(OutdatedDataVersionException.class));
+  }
+
+  @Test
+  @DisplayName("Метод интерфейса бина, который сам является JDK прокси, перехватывается")
+  void checkOptimisticLockAdvice_beanIsJdkProxy_throwsOutdatedDataVersion() {
+    contextRunner
+        .withBean(
+            "jdkProxyRepository",
+            ProxyRepositoryApi.class,
+            OptimisticLockAspectTest::createJdkProxyRepository)
+        .run(
+            context -> {
+              ProxyRepositoryApi repository = context.getBean(ProxyRepositoryApi.class);
+
+              assertThat(repository.update(1)).isEqualTo(1);
+              assertThatThrownBy(() -> repository.update(0))
+                  .isInstanceOf(OutdatedDataVersionException.class);
+            });
   }
 
   // endregion

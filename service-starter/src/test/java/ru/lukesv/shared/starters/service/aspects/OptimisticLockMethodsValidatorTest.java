@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
+import ru.lukesv.shared.starters.service.aspects.OptimisticLockAspectTest.ProxyRepositoryApi;
 
 class OptimisticLockMethodsValidatorTest {
   // region Fields
@@ -76,15 +77,31 @@ class OptimisticLockMethodsValidatorTest {
     }
   }
 
+  static class BaseRepository {
+    @OptimisticLock
+    public int update() {
+      return 1;
+    }
+  }
+
+  static class OverridingRepository extends BaseRepository {
+    @Override
+    public int update() {
+      return 1;
+    }
+  }
+
+  static class InheritingRepository extends BaseRepository {}
+
   interface UnsupportedRepositoryApi {
     @OptimisticLock
-    String update();
+    int update();
   }
 
   static class UnsupportedRepositoryImpl implements UnsupportedRepositoryApi {
     @Override
-    public String update() {
-      return "1";
+    public int update() {
+      return 1;
     }
   }
 
@@ -114,8 +131,8 @@ class OptimisticLockMethodsValidatorTest {
   }
 
   @Test
-  @DisplayName("Метод интерфейса с неподдерживаемым типом возврата не даёт контексту подняться")
-  void postProcessAfterInitialization_interfaceMethodReturnTypeIsUnsupported_contextFails() {
+  @DisplayName("Аннотация на методе интерфейса не даёт контексту подняться")
+  void postProcessAfterInitialization_annotationIsOnInterfaceMethod_contextFails() {
     contextRunner
         .withBean(UnsupportedRepositoryImpl.class)
         .run(
@@ -124,7 +141,42 @@ class OptimisticLockMethodsValidatorTest {
                     .getFailure()
                     .rootCause()
                     .isInstanceOf(IllegalStateException.class)
-                    .hasMessageContaining("UnsupportedRepositoryImpl.update()"));
+                    .hasMessageContaining("UnsupportedRepositoryImpl.update()")
+                    .hasMessageContaining("annotation must be declared on this method"));
+  }
+
+  @Test
+  @DisplayName("Аннотация на переопределённом методе родителя не даёт контексту подняться")
+  void postProcessAfterInitialization_annotatedMethodIsOverridden_contextFails() {
+    contextRunner
+        .withBean(OverridingRepository.class)
+        .run(
+            context ->
+                assertThat(context)
+                    .getFailure()
+                    .rootCause()
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("OverridingRepository.update()")
+                    .hasMessageContaining("annotation must be declared on this method"));
+  }
+
+  @Test
+  @DisplayName("Аннотированный метод родителя, который не переопределён, не мешает старту")
+  void postProcessAfterInitialization_annotatedMethodIsInherited_contextStarts() {
+    contextRunner
+        .withBean(InheritingRepository.class)
+        .run(context -> assertThat(context).hasNotFailed());
+  }
+
+  @Test
+  @DisplayName("Аннотация на методе интерфейса JDK прокси не мешает старту")
+  void postProcessAfterInitialization_beanIsJdkProxy_contextStarts() {
+    contextRunner
+        .withBean(
+            "jdkProxyRepository",
+            ProxyRepositoryApi.class,
+            OptimisticLockAspectTest::createJdkProxyRepository)
+        .run(context -> assertThat(context).hasNotFailed());
   }
 
   @ParameterizedTest
