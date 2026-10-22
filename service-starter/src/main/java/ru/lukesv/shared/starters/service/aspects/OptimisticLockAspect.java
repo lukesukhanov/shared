@@ -38,7 +38,7 @@ final class OptimisticLockAspect {
    * @param joinPoint Перехваченный метод.
    * @return Возвращаемое значение метода.
    * @throws IllegalStateException Если аннотация {@link OptimisticLock} применена к неподходящему
-   *     методу.
+   *     методу или метод вернул {@code null}.
    * @throws OutdatedDataVersionException Если аннотированный метод вернул 0.
    */
   @Around("optimisticLockAnnotatedMethodPointcut()")
@@ -53,11 +53,13 @@ final class OptimisticLockAspect {
     }
 
     Object returnedValue = joinPoint.proceed();
-    boolean returnedValueEqualsToZero =
-        (Set.of(int.class, Integer.class).contains(returnType) && (int) returnedValue == 0)
-            || (Set.of(long.class, Long.class).contains(returnType) && (long) returnedValue == 0L);
 
-    if (returnedValueEqualsToZero) {
+    if (returnedValue == null) {
+      throw new IllegalStateException(
+          "Method %s annotated with @OptimisticLock returned null".formatted(methodSignature));
+    }
+
+    if (((Number) returnedValue).longValue() == 0L) {
       throw new OutdatedDataVersionException();
     }
 
