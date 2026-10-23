@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Configuration;
 class S3ClientPropertiesTest {
   // region Constants
 
-  private static final String PREFIX = "shared.s3.";
+  private static final String PREFIX = "ru.lukesv.s3.";
 
   private static final Pattern KEBAB_CASE_SEPARATOR = Pattern.compile("-(\\w)");
 
@@ -115,7 +115,7 @@ class S3ClientPropertiesTest {
   // region Tests
 
   @Test
-  @DisplayName("Свойства с префиксом shared.s3 привязываются к полям S3ClientProperties")
+  @DisplayName("Свойства с префиксом ru.lukesv.s3 привязываются к полям S3ClientProperties")
   void bind_propertiesAreValid_bindsAllFields() {
     contextRunner(VALID_PROPERTIES)
         .run(

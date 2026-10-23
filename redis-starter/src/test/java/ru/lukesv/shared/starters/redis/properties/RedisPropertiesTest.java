@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
 class RedisPropertiesTest {
   // region Constants
 
-  private static final String PREFIX = "shared.redis.";
+  private static final String PREFIX = "ru.lukesv.redis.";
 
   private static final Map<String, String> VALID_PROPERTIES =
       Map.of(
@@ -84,7 +84,7 @@ class RedisPropertiesTest {
   // region Tests
 
   @Test
-  @DisplayName("Свойства с префиксом shared.redis привязываются к полям RedisProperties")
+  @DisplayName("Свойства с префиксом ru.lukesv.redis привязываются к полям RedisProperties")
   void bind_propertiesAreValid_bindsAllFields() {
     contextRunner(VALID_PROPERTIES)
         .run(

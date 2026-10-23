@@ -26,16 +26,16 @@ class S3ClientConfigTest {
       new ApplicationContextRunner()
           .withConfiguration(AutoConfigurations.of(S3ClientConfig.class))
           .withPropertyValues(
-              "shared.s3.server-url=http://127.0.0.1:9000",
-              "shared.s3.access-key=admin",
-              "shared.s3.secret-key=12345678",
-              "shared.s3.region=ru-1",
-              "shared.s3.connection-timeout=5s",
-              "shared.s3.max-connections=100",
-              "shared.s3.connection-acquisition-timeout=10s",
-              "shared.s3.api-call-timeout=5m",
-              "shared.s3.api-call-attempt-timeout=1m",
-              "shared.s3.socket-timeout=1m");
+              "ru.lukesv.s3.server-url=http://127.0.0.1:9000",
+              "ru.lukesv.s3.access-key=admin",
+              "ru.lukesv.s3.secret-key=12345678",
+              "ru.lukesv.s3.region=ru-1",
+              "ru.lukesv.s3.connection-timeout=5s",
+              "ru.lukesv.s3.max-connections=100",
+              "ru.lukesv.s3.connection-acquisition-timeout=10s",
+              "ru.lukesv.s3.api-call-timeout=5m",
+              "ru.lukesv.s3.api-call-attempt-timeout=1m",
+              "ru.lukesv.s3.socket-timeout=1m");
 
   // endregion
   // region Tests
@@ -100,7 +100,7 @@ class S3ClientConfigTest {
   void s3Client_putObject_sendsPathStyleSignedRequestWithoutChecksums() throws Exception {
     try (FakeS3Server server = new FakeS3Server()) {
       contextRunner
-          .withPropertyValues("shared.s3.server-url=" + server.getUrl())
+          .withPropertyValues("ru.lukesv.s3.server-url=" + server.getUrl())
           .run(
               context ->
                   context
@@ -132,7 +132,7 @@ class S3ClientConfigTest {
   void s3Client_getObject_doesNotRequestChecksum() throws Exception {
     try (FakeS3Server server = new FakeS3Server()) {
       contextRunner
-          .withPropertyValues("shared.s3.server-url=" + server.getUrl())
+          .withPropertyValues("ru.lukesv.s3.server-url=" + server.getUrl())
           .run(
               context ->
                   context
@@ -157,7 +157,7 @@ class S3ClientConfigTest {
       S3Client[] s3Client = new S3Client[1];
 
       contextRunner
-          .withPropertyValues("shared.s3.server-url=" + server.getUrl())
+          .withPropertyValues("ru.lukesv.s3.server-url=" + server.getUrl())
           .run(context -> s3Client[0] = context.getBean(S3Client.class));
 
       assertThatThrownBy(s3Client[0]::listBuckets).isNotNull();

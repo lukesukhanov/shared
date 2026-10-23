@@ -19,10 +19,10 @@ class RedisClientConfigTest {
       new ApplicationContextRunner()
           .withConfiguration(AutoConfigurations.of(RedisClientConfig.class))
           .withPropertyValues(
-              "shared.redis.host=127.0.0.1",
-              "shared.redis.port=6379",
-              "shared.redis.user=test",
-              "shared.redis.password=12345678");
+              "ru.lukesv.redis.host=127.0.0.1",
+              "ru.lukesv.redis.port=6379",
+              "ru.lukesv.redis.user=test",
+              "ru.lukesv.redis.password=12345678");
 
   // endregion
   // region Tests
@@ -76,9 +76,9 @@ class RedisClientConfigTest {
     try (FakeRedisServer server = new FakeRedisServer()) {
       contextRunner
           .withPropertyValues(
-              "shared.redis.host=" + server.getHost(),
-              "shared.redis.port=" + server.getPort(),
-              "shared.redis.database=3")
+              "ru.lukesv.redis.host=" + server.getHost(),
+              "ru.lukesv.redis.port=" + server.getPort(),
+              "ru.lukesv.redis.database=3")
           .run(context -> assertThat(context.getBean(RedisClient.class).ping()).isEqualTo("PONG"));
 
       assertThat(server.getCommands())
@@ -96,7 +96,8 @@ class RedisClientConfigTest {
     try (FakeRedisServer server = new FakeRedisServer()) {
       contextRunner
           .withPropertyValues(
-              "shared.redis.host=" + server.getHost(), "shared.redis.port=" + server.getPort())
+              "ru.lukesv.redis.host=" + server.getHost(),
+              "ru.lukesv.redis.port=" + server.getPort())
           .run(context -> assertThat(context.getBean(RedisClient.class).ping()).isEqualTo("PONG"));
 
       assertThat(server.getCommands())
