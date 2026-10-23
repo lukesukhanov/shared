@@ -14,7 +14,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /** Настройки клиента S3. */
-@ConfigurationProperties("shared.s3")
+@ConfigurationProperties("ru.lukesv.s3")
 @Validated
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 @Getter
