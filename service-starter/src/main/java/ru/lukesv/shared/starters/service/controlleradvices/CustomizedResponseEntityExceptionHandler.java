@@ -591,8 +591,7 @@ class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHa
   }
 
   /**
-   * Перехватывает исключения, связанные с бизнес логикой. Исключения с кодом внутренней ошибки
-   * логируются.
+   * Перехватывает сервисные исключения.
    *
    * @param e Перехваченное исключение.
    * @param request Запрос.

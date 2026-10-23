@@ -21,8 +21,7 @@ import ru.lukesv.shared.starters.service.annotations.OptimisticLock;
 
 /**
  * Проверяет при создании бинов, что аннотация {@link OptimisticLock} применена только к методам,
- * которые перехватываются AOP прокси и возвращают количество изменённых строк, чтобы ошибка
- * конфигурации не дожидалась первого вызова и аннотация не игнорировалась молча.
+ * которые перехватываются AOP прокси и возвращают количество изменённых строк.
  */
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 final class OptimisticLockMethodsValidator implements BeanPostProcessor {
@@ -39,35 +38,12 @@ final class OptimisticLockMethodsValidator implements BeanPostProcessor {
   private final Set<List<Class<?>>> checkedTypes = ConcurrentHashMap.newKeySet();
 
   // endregion
-  // region Public
-
-  /**
-   * Проверяет методы бина, помеченные аннотацией {@link OptimisticLock}.
-   *
-   * @param bean Бин.
-   * @param beanName Название бина.
-   * @return Тот же бин.
-   * @throws IllegalStateException Если аннотация применена к методу, на котором она не может
-   *     работать.
-   */
-  @Override
-  public Object postProcessAfterInitialization(Object bean, String beanName) {
-    Class<?> targetClass = AopUtils.getTargetClass(bean);
-
-    if (this.checkedTypes.add(List.of(targetClass, bean.getClass()))) {
-      checkMethods(targetClass, bean.getClass(), beanName);
-    }
-
-    return bean;
-  }
-
-  // endregion
   // region Private static
 
   /**
-   * Возвращает метод, с которым AOP сопоставляет аннотацию: метод целевого класса, который
-   * выполняется при вызове. Если целевой класс сам является JDK прокси, у его методов нет
-   * аннотаций, и AOP сопоставляет аннотацию с исходным методом интерфейса.
+   * Возвращает метод целевого класса, который выполняется при вызове.<br>
+   * Если целевой класс сам является JDK прокси, у его методов нет аннотаций, и AOP сопоставляет
+   * аннотацию с исходным методом интерфейса.
    *
    * @param method Метод, помеченный аннотацией сам или через иерархию.
    * @param targetClass Целевой класс бина.
@@ -149,6 +125,29 @@ final class OptimisticLockMethodsValidator implements BeanPostProcessor {
           "Annotation @OptimisticLock cannot work on methods of bean %s: %s"
               .formatted(beanName, unsupportedMethods));
     }
+  }
+
+  // endregion
+  // region Public
+
+  /**
+   * Проверяет методы бина, помеченные аннотацией {@link OptimisticLock}.
+   *
+   * @param bean Бин.
+   * @param beanName Название бина.
+   * @return Тот же бин.
+   * @throws IllegalStateException Если аннотация применена к методу, на котором она не может
+   *     работать.
+   */
+  @Override
+  public Object postProcessAfterInitialization(Object bean, String beanName) {
+    Class<?> targetClass = AopUtils.getTargetClass(bean);
+
+    if (this.checkedTypes.add(List.of(targetClass, bean.getClass()))) {
+      checkMethods(targetClass, bean.getClass(), beanName);
+    }
+
+    return bean;
   }
 
   // endregion
