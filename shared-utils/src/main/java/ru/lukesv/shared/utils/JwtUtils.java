@@ -49,12 +49,14 @@ public final class JwtUtils {
     Objects.requireNonNull(expectedIssuer, "expectedIssuer");
     Objects.requireNonNull(expectedAudience, "expectedAudience");
     URL jwkSetUrl;
+
     try {
       jwkSetUrl = URI.create(jwkSetUrlString).toURL();
     } catch (MalformedURLException e) {
       throw new IllegalArgumentException(
           "JWK set URL '%s' is invalid".formatted(jwkSetUrlString), e);
     }
+
     JWKSource<SecurityContext> jwkSource = JWKSourceBuilder.create(jwkSetUrl).build();
     ConfigurableJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
     processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, jwkSource));
