@@ -35,5 +35,7 @@ build/
 # Claude
 CLAUDE.md
 
-# Local configs
+# Local
 application-dev.yaml
+logback-properties.xml
+logs/
