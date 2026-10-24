@@ -1,5 +1,5 @@
 plugins {
-    id("shared.root")
+    id("ru.lukesv.shared.root")
 }
 
 val buildLogic = gradle.includedBuild("build-logic")
