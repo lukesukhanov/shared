@@ -49,6 +49,36 @@ class ConventionPluginsTest {
         assertThat(result.output).contains("Configuration cache entry stored.")
     }
 
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(
+        strings = [
+            "ru.lukesv.shared.java",
+            "ru.lukesv.shared.library",
+            "ru.lukesv.shared.service",
+        ],
+    )
+    @DisplayName("Зависимости публикуемого плагина резолвятся, версии без явного указания берутся из Spring Boot BOM")
+    fun publishedPlugin_sharedCatalog_resolvesAllConfigurations(pluginId: String) {
+        writeResolvableSharedSettings()
+        writeBuildScript(pluginId)
+
+        val result = runner("dependencies").build()
+
+        assertThat(result.output).doesNotContain("FAILED").contains("org.assertj:assertj-core -> ")
+    }
+
+    @Test
+    @DisplayName("Зависимости плагина стартера резолвятся рядом с shared-utils")
+    fun starterPlugin_sharedUtilsIncluded_resolvesAllConfigurations() {
+        writeResolvableSharedSettings("shared-utils")
+        writeBuildScript("ru.lukesv.shared.library", projectDir.resolve("shared-utils").apply { mkdirs() })
+        writeBuildScript("ru.lukesv.shared.starter")
+
+        val result = runner("dependencies").build()
+
+        assertThat(result.output).doesNotContain("FAILED").contains("project ':shared-utils'")
+    }
+
     @Test
     @DisplayName("Без нужного алиаса в каталоге плагин падает с понятной ошибкой")
     fun plugin_catalogWithoutAlias_failsWithClearMessage() {
@@ -88,16 +118,31 @@ class ConventionPluginsTest {
     // region Private
 
     private fun writeSharedSettings(vararg includedProjects: String) {
-        val catalogFile = File(System.getProperty("versionCatalog")).invariantSeparatorsPath
         val group = System.getProperty("sharedGroup")
         val version = System.getProperty("sharedVersion")
-        writeSettings(
-            listOf(
-                """from(files("$catalogFile"))""",
-                """library("shared-service-starter", "$group", "service-starter").version("$version")""",
-            ),
+        writeCatalogSettings(
+            """library("shared-service-starter", "$group", "service-starter").version("$version")""",
             *includedProjects,
         )
+    }
+
+    /**
+     * Как [writeSharedSettings], но `shared-service-starter` подменён библиотекой из Maven Central без версии:
+     * сам стартер в тестах недоступен, а версия подмены, как и у остальных зависимостей, должна прийти из BOM.
+     */
+    private fun writeResolvableSharedSettings(vararg includedProjects: String) {
+        writeCatalogSettings(
+            """library("shared-service-starter", "org.jspecify", "jspecify").withoutVersion()""",
+            *includedProjects,
+        )
+    }
+
+    private fun writeCatalogSettings(
+        serviceStarterDeclaration: String,
+        vararg includedProjects: String,
+    ) {
+        val catalogFile = File(System.getProperty("versionCatalog")).invariantSeparatorsPath
+        writeSettings(listOf("""from(files("$catalogFile"))""", serviceStarterDeclaration), *includedProjects)
     }
 
     private fun writeSettings(
@@ -109,6 +154,9 @@ class ConventionPluginsTest {
         projectDir.resolve("settings.gradle.kts").writeText(
             """
             |dependencyResolutionManagement {
+            |    repositories {
+            |        mavenCentral()
+            |    }
             |    versionCatalogs {
             |        create("libs") {
             |$declarations
@@ -164,8 +212,11 @@ class ConventionPluginsTest {
         return mavenLocal
     }
 
-    private fun writeBuildScript(pluginId: String) {
-        projectDir.resolve("build.gradle.kts").writeText(
+    private fun writeBuildScript(
+        pluginId: String,
+        dir: File = projectDir,
+    ) {
+        dir.resolve("build.gradle.kts").writeText(
             """
             plugins {
                 id("$pluginId")
