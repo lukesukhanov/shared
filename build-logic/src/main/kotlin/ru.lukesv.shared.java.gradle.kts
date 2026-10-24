@@ -10,7 +10,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(versionCatalog.version("java").toInt())
+        languageVersion = JavaLanguageVersion.of(versionCatalog.version("java-toolchain").toInt())
     }
 }
 
