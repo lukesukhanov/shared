@@ -15,7 +15,7 @@ val starters =
 
 catalog {
     versionCatalog {
-        from(files("../gradle/libs.versions.toml"))
+        from(layout.settingsDirectory.file("gradle/libs.versions.toml"))
         version("shared", project.version.toString())
         starters.forEach { starter ->
             library("shared-$starter", project.group.toString(), starter).versionRef("shared")
