@@ -21,7 +21,7 @@ version = rootProperties.getProperty("version")
 
 spotless {
     kotlin {
-        target("src/main/kotlin/**/*.kt")
+        target("src/*/kotlin/**/*.kt")
         ktlint(libs.versions.ktlint.get())
     }
     kotlinGradle {
@@ -35,4 +35,23 @@ dependencies {
     implementation(libs.lombok.plugin)
     implementation(libs.spotless.plugin)
     implementation(libs.spring.boot.plugin)
+    testImplementation(platform(libs.spring.boot.dependencies))
+    testImplementation(libs.assertj.core)
+}
+
+testing {
+    suites {
+        named<JvmTestSuite>("test") {
+            useJUnitJupiter()
+        }
+    }
+}
+
+tasks.test {
+    val versionCatalog = layout.projectDirectory.file("../gradle/libs.versions.toml")
+    inputs
+        .file(versionCatalog)
+        .withPropertyName("versionCatalog")
+        .withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("versionCatalog", versionCatalog.asFile.absolutePath)
 }
