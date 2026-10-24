@@ -22,15 +22,16 @@ spotless {
 
 tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
+    val isMainSourceSet = name == JavaPlugin.COMPILE_JAVA_TASK_NAME
     options.errorprone {
-        check("NullAway", CheckSeverity.ERROR)
-        option("NullAway:AnnotatedPackages", "ru.lukesv")
-        option("NullAway:JSpecifyMode", "true")
+        if (isMainSourceSet) {
+            check("NullAway", CheckSeverity.ERROR)
+            option("NullAway:AnnotatedPackages", "ru.lukesv")
+            option("NullAway:JSpecifyMode", "true")
+        } else {
+            disable("NullAway")
+        }
     }
-}
-
-tasks.compileTestJava {
-    options.errorprone.disable("NullAway")
 }
 
 testing {
