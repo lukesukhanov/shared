@@ -91,6 +91,23 @@ public final class JwtUtils {
   }
 
   /**
+   * Возвращает клеймы подписанного JWT без проверки подписи.
+   *
+   * @param signedJwt Подписанный JWT.
+   * @return Клеймы подписанного JWT.
+   * @throws NullPointerException Если в качестве {@code signedJwt} передан {@code null}.
+   * @throws IllegalArgumentException Если не получилось распарсить JWT.
+   */
+  public static JWTClaimsSet parseJwtUnverified(String signedJwt) {
+    Objects.requireNonNull(signedJwt, "signedJwt");
+    try {
+      return SignedJWT.parse(signedJwt).getJWTClaimsSet();
+    } catch (ParseException e) {
+      throw new IllegalArgumentException("Failed to parse signed JWT", e);
+    }
+  }
+
+  /**
    * Возвращает дату истечения срока действия подписанного JWT без проверки подписи.
    *
    * @param signedJwt Подписанный JWT.
@@ -100,15 +117,11 @@ public final class JwtUtils {
    */
   public static Optional<Instant> parseExpirationTimeUnverified(String signedJwt) {
     Objects.requireNonNull(signedJwt, "signedJwt");
-    try {
-      Date expClaimValue = SignedJWT.parse(signedJwt).getJWTClaimsSet().getExpirationTime();
-      if (expClaimValue == null) {
-        return Optional.empty();
-      }
-      return Optional.of(expClaimValue.toInstant());
-    } catch (ParseException e) {
-      throw new IllegalArgumentException("Failed to get claim 'exp' from signed JWT", e);
+    Date expClaimValue = parseJwtUnverified(signedJwt).getExpirationTime();
+    if (expClaimValue == null) {
+      return Optional.empty();
     }
+    return Optional.of(expClaimValue.toInstant());
   }
 
   /**
@@ -124,8 +137,7 @@ public final class JwtUtils {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Objects.requireNonNull(claimName, "claimName");
     try {
-      return Optional.ofNullable(
-          SignedJWT.parse(signedJwt).getJWTClaimsSet().getStringClaim(claimName));
+      return Optional.ofNullable(parseJwtUnverified(signedJwt).getStringClaim(claimName));
     } catch (ParseException e) {
       throw new IllegalArgumentException(
           "Failed to get claim '%s' from signed JWT".formatted(claimName), e);
