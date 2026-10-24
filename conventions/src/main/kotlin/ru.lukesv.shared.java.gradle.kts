@@ -32,6 +32,7 @@ tasks.withType<JavaCompile>().configureEach {
     val isMainSourceSet = name == JavaPlugin.COMPILE_JAVA_TASK_NAME
     options.errorprone {
         disableWarningsInGeneratedCode = true
+        disable("UnrecognisedJavadocTag")
         if (isMainSourceSet) {
             check("NullAway", CheckSeverity.ERROR)
             option("NullAway:AnnotatedPackages", "ru.lukesv")
