@@ -5,18 +5,17 @@ plugins {
 }
 
 val starters =
-    listOf(
-        "oauth-resource-server-starter",
-        "postgres-starter",
-        "redis-starter",
-        "s3-starter",
-        "service-starter",
-    )
+    layout.settingsDirectory.asFile
+        .listFiles { dir ->
+            dir.name.endsWith("-starter") && dir.resolve("build.gradle.kts").isFile
+        }.orEmpty()
+        .map {
+            it.name
+        }.sorted()
 
 catalog {
     versionCatalog {
         from(files("../gradle/libs.versions.toml"))
-
         version("shared", project.version.toString())
         starters.forEach { starter ->
             library("shared-$starter", project.group.toString(), starter).versionRef("shared")
