@@ -3,7 +3,7 @@ import java.util.Properties
 plugins {
     `kotlin-dsl`
     `maven-publish`
-    alias(libs.plugins.spotless)
+    alias(pluginLibs.plugins.spotless)
 }
 
 val rootProperties =
@@ -58,12 +58,20 @@ kotlin.sourceSets.main {
     kotlin.srcDir(generateSharedCoordinates)
 }
 
+val springBootVersion: String =
+    libs.versions.spring.boot
+        .get()
+
 dependencies {
-    implementation(libs.errorprone.plugin)
-    implementation(libs.foojay.resolver.convention.plugin)
-    implementation(libs.lombok.plugin)
-    implementation(libs.spotless.plugin)
-    implementation(libs.spring.boot.plugin)
+    implementation(pluginLibs.errorprone)
+    implementation(pluginLibs.foojay.resolver.convention)
+    implementation(pluginLibs.lombok)
+    implementation(pluginLibs.spotless)
+    implementation(pluginLibs.spring.boot) {
+        version {
+            require(springBootVersion)
+        }
+    }
     testImplementation(platform(libs.spring.boot.dependencies))
     testImplementation(libs.assertj.core)
 }
