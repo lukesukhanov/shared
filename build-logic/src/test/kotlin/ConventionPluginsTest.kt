@@ -22,6 +22,7 @@ class ConventionPluginsTest {
     @ValueSource(
         strings = [
             "ru.lukesv.shared.root",
+            "ru.lukesv.shared.java",
             "ru.lukesv.shared.library",
             "ru.lukesv.shared.service",
         ],

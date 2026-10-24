@@ -43,6 +43,9 @@ testing {
 }
 
 dependencies {
+    val bom = platform(versionCatalog.library("spring-boot-dependencies"))
+    implementation(bom)
+    annotationProcessor(bom)
     errorprone(versionCatalog.library("errorprone-core"))
     errorprone(versionCatalog.library("nullaway"))
     testImplementation(versionCatalog.library("assertj-core"))
