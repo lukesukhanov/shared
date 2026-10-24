@@ -36,7 +36,7 @@ jspecify = { group = "org.jspecify", name = "jspecify" }
 lombok-plugin = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "lombok-plugin" }
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 nullaway = { group = "com.uber.nullaway", name = "nullaway", version.ref = "nullaway" }
-postgres = { group = "org.postgresql", name = "postgresql" }
+postgresql = { group = "org.postgresql", name = "postgresql" }
 slf4j-api = { group = "org.slf4j", name = "slf4j-api" }
 spotless-plugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless-plugin" }
 spring-boot-autoconfigure-processor = { group = "org.springframework.boot", name = "spring-boot-autoconfigure-processor" }
