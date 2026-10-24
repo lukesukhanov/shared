@@ -4,6 +4,6 @@ plugins {
 
 spotless {
     kotlinGradle {
-        ktlint()
+        ktlint(versionCatalog.version("ktlint"))
     }
 }

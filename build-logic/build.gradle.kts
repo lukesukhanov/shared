@@ -1,4 +1,4 @@
-import java.util.Properties
+import java.util.*
 
 plugins {
     `kotlin-dsl`
@@ -22,11 +22,11 @@ version = rootProperties.getProperty("version")
 spotless {
     kotlin {
         target("src/main/kotlin/**/*.kt")
-        ktlint()
+        ktlint(libs.versions.ktlint.get())
     }
     kotlinGradle {
         target("*.gradle.kts", "src/main/kotlin/**/*.gradle.kts")
-        ktlint()
+        ktlint(libs.versions.ktlint.get())
     }
 }
 
