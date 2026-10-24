@@ -12,7 +12,7 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 [libraries]
 
 errorprone = { group = "net.ltgt.gradle", name = "gradle-errorprone-plugin", version.ref = "errorprone" }
-foojay-resolver-plugin = { group = "org.gradle.toolchains", name = "org.gradle.toolchains.foojay-resolver", version.ref = "foojay-resolver-plugin" }
+foojay-resolver-plugin = { group = "org.gradle.toolchains", name = "foojay-resolver", version.ref = "foojay-resolver-plugin" }
 lombok = { group = "io.freefair.gradle", name = "lombok-plugin", version.ref = "lombok" }
 spotless = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
 spring-boot = { group = "org.springframework.boot", name = "spring-boot-gradle-plugin" }
