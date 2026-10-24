@@ -8,6 +8,7 @@ import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandl
 import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.performAndReadBody;
 import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.readBody;
 
+import java.io.Serial;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,10 +41,14 @@ class HttpErrorHandlingTest {
   // endregion
   // region Test sources
 
-  @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
-  static class TeapotException extends RuntimeException {}
+  @ResponseStatus(HttpStatus.GONE)
+  static class GoneException extends RuntimeException {
+    @Serial private static final long serialVersionUID = 1L;
+  }
 
   static class TooManyRequestsException extends RuntimeException implements ErrorResponse {
+    @Serial private static final long serialVersionUID = 1L;
+
     @Override
     public HttpStatusCode getStatusCode() {
       return HttpStatus.TOO_MANY_REQUESTS;
@@ -92,9 +97,9 @@ class HttpErrorHandlingTest {
       throw new ResponseStatusException(HttpStatusCode.valueOf(code), "Secret reason");
     }
 
-    @GetMapping("/teapot")
-    void teapot() {
-      throw new TeapotException();
+    @GetMapping("/gone")
+    void gone() {
+      throw new GoneException();
     }
 
     @GetMapping("/error-response")
@@ -198,7 +203,7 @@ class HttpErrorHandlingTest {
   @DisplayName("Исключение с @ResponseStatus возвращает тело с ошибкой и статус из аннотации")
   void handleUnexpectedException_exceptionHasResponseStatus_returnsServiceErrorByStatus()
       throws Exception {
-    JsonNode body = performAndReadBody(mockMvc, get("/teapot"), 418);
+    JsonNode body = performAndReadBody(mockMvc, get("/gone"), 410);
 
     assertThat(errorCode(body)).isEqualTo("001.0013");
   }

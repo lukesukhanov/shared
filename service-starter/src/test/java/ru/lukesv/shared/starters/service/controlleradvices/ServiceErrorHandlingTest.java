@@ -9,6 +9,7 @@ import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandl
 import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.readBody;
 
 import java.io.IOException;
+import java.io.Serial;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,6 +48,8 @@ class ServiceErrorHandlingTest {
   // region Test sources
 
   static class TestAuthenticationException extends AuthenticationException {
+    @Serial private static final long serialVersionUID = 1L;
+
     TestAuthenticationException() {
       super("Bad credentials");
     }

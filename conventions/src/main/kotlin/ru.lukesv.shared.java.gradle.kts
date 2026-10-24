@@ -21,7 +21,13 @@ spotless {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.add("-parameters")
+    options.compilerArgs.addAll(
+        listOf(
+            "-parameters",
+            "-Xlint:all,-processing",
+            "-Werror",
+        ),
+    )
     val isMainSourceSet = name == JavaPlugin.COMPILE_JAVA_TASK_NAME
     options.errorprone {
         if (isMainSourceSet) {

@@ -3,6 +3,7 @@ package ru.lukesv.shared.starters.postgres.configs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.Serial;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -111,6 +112,8 @@ class TransactionConfigTest {
   }
 
   static class RecordingTransactionManager extends AbstractPlatformTransactionManager {
+    @Serial private static final long serialVersionUID = 1L;
+
     int commits;
     int rollbacks;
 

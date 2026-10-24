@@ -6,6 +6,7 @@ import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandl
 import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.perform;
 import static ru.lukesv.shared.starters.service.controlleradvices.ExceptionHandlerTestSupport.readBody;
 
+import java.io.Serial;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.Ordered;
@@ -34,7 +35,9 @@ class ControllerAdviceOrderTest {
         .build();
   }
 
-  static class ServiceSpecificException extends RuntimeException {}
+  static class ServiceSpecificException extends RuntimeException {
+    @Serial private static final long serialVersionUID = 1L;
+  }
 
   @RestController
   static class TestController {
@@ -48,7 +51,7 @@ class ControllerAdviceOrderTest {
   static class UnorderedServiceAdvice {
     @ExceptionHandler(ServiceSpecificException.class)
     ResponseEntity<String> handle(ServiceSpecificException e) {
-      return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).body("service");
+      return ResponseEntity.status(HttpStatus.GONE).body("service");
     }
   }
 
@@ -57,7 +60,7 @@ class ControllerAdviceOrderTest {
   static class OrderedServiceAdvice {
     @ExceptionHandler(ServiceSpecificException.class)
     ResponseEntity<String> handle(ServiceSpecificException e) {
-      return ResponseEntity.status(HttpStatus.I_AM_A_TEAPOT).body("service");
+      return ResponseEntity.status(HttpStatus.GONE).body("service");
     }
   }
 
@@ -73,7 +76,7 @@ class ControllerAdviceOrderTest {
         createMockMvc(
             new UnorderedServiceAdvice(), ExceptionHandlerTestSupport.createStarterAdvice());
 
-    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 418);
+    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 410);
 
     assertThat(response.getContentAsString()).isEqualTo("service");
   }
@@ -86,7 +89,7 @@ class ControllerAdviceOrderTest {
         createMockMvc(
             ExceptionHandlerTestSupport.createStarterAdvice(), new OrderedServiceAdvice());
 
-    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 418);
+    MockHttpServletResponse response = perform(mockMvc, get("/service-error"), 410);
 
     assertThat(response.getContentAsString()).isEqualTo("service");
   }
