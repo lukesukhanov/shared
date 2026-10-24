@@ -31,9 +31,9 @@ tasks.withType<JavaCompile>().configureEach {
     )
     val isMainSourceSet = name == JavaPlugin.COMPILE_JAVA_TASK_NAME
     options.errorprone {
+        disableWarningsInGeneratedCode = true
         if (isMainSourceSet) {
             check("NullAway", CheckSeverity.ERROR)
-            option("disableWarningsInGeneratedCode", "true")
             option("NullAway:AnnotatedPackages", "ru.lukesv")
             option("NullAway:JSpecifyMode", "true")
         } else {
