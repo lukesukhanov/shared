@@ -43,7 +43,6 @@ testing {
 }
 
 dependencies {
-    api(versionCatalog.library("jspecify"))
     errorprone(versionCatalog.library("errorprone-core"))
     errorprone(versionCatalog.library("nullaway"))
     testImplementation(versionCatalog.library("assertj-core"))

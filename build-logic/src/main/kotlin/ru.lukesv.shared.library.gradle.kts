@@ -24,4 +24,5 @@ publishing {
 
 dependencies {
     api(platform(versionCatalog.library("spring-boot-dependencies")))
+    api(versionCatalog.library("jspecify"))
 }
