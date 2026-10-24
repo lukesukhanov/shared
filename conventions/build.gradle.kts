@@ -63,7 +63,7 @@ val springBootVersion: String =
 
 dependencies {
     implementation(pluginLibs.errorprone)
-    implementation(pluginLibs.foojay.resolver.plugin)
+    implementation(pluginLibs.foojay.resolver)
     implementation(pluginLibs.lombok)
     implementation(pluginLibs.spotless)
     implementation(pluginLibs.spring.boot) {
