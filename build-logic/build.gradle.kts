@@ -32,6 +32,7 @@ spotless {
 
 dependencies {
     implementation(libs.errorprone.plugin)
+    implementation(libs.foojay.resolver.convention.plugin)
     implementation(libs.lombok.plugin)
     implementation(libs.spotless.plugin)
     implementation(libs.spring.boot.plugin)
