@@ -1,11 +1,23 @@
+import java.util.Properties
+
 plugins {
     `kotlin-dsl`
     `maven-publish`
     alias(libs.plugins.spotless)
 }
 
-group = "ru.lukesv.shared"
-version = "0.0.0-SNAPSHOT"
+val rootProperties =
+    Properties().apply {
+        load(
+            providers
+                .fileContents(layout.projectDirectory.file("../gradle.properties"))
+                .asText
+                .get()
+                .reader(),
+        )
+    }
+group = rootProperties.getProperty("group")
+version = rootProperties.getProperty("version")
 
 spotless {
     kotlin {
