@@ -6,6 +6,7 @@ val buildLogic = gradle.includedBuild("build-logic")
 
 tasks.register("publishToMavenLocal") {
     group = "publishing"
+    description = "Публикует все модули и build-logic в mavenLocal"
     dependsOn(buildLogic.task(":publishToMavenLocal"))
 }
 
