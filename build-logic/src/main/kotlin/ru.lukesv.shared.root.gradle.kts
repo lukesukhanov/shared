@@ -1,4 +1,4 @@
 plugins {
     base
-    id("shared.spotless")
+    id("ru.lukesv.shared.spotless")
 }
