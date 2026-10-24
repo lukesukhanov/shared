@@ -7,5 +7,5 @@ dependencies {
     annotationProcessor(platform(versionCatalog.library("spring-boot-dependencies")))
     annotationProcessor(versionCatalog.library("spring-boot-autoconfigure-processor"))
     annotationProcessor(versionCatalog.library("spring-boot-configuration-processor"))
-    testImplementation(versionCatalog.library("spring-boot-test"))
+    testImplementation(versionCatalog.library("spring-boot-starter-test"))
 }
