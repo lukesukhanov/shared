@@ -9,13 +9,23 @@ plugins {
 rootProject.name = "shared"
 
 val starters =
-    layout.rootDirectory.asFile
-        .listFiles { dir ->
-            dir.name.endsWith("-starter") && dir.resolve("build.gradle.kts").isFile
-        }.orEmpty()
-        .map {
-            it.name
-        }.sorted()
+    listOf(
+        "oauth-resource-server-starter",
+        "postgres-starter",
+        "redis-starter",
+        "s3-starter",
+        "service-starter",
+    )
 
 include(starters)
 include("shared-utils", "versions")
+
+gradle.lifecycle.beforeProject(
+    starters.let { names ->
+        IsolatedAction<Project> {
+            if (path == ":versions") {
+                extra["starters"] = names
+            }
+        }
+    },
+)

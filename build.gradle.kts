@@ -8,6 +8,10 @@ tasks.check {
     dependsOn(conventions.task(":check"))
 }
 
+tasks.clean {
+    dependsOn(conventions.task(":clean"))
+}
+
 tasks.spotlessCheck {
     dependsOn(conventions.task(":spotlessCheck"))
 }

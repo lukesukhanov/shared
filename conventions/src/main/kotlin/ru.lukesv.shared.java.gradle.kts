@@ -21,8 +21,7 @@ spotless {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.forkOptions.jvmArgs =
-        options.forkOptions.jvmArgs.orEmpty() + "--sun-misc-unsafe-memory-access=allow"
+    options.forkOptions.jvmArgumentProviders.add(UnsafeMemoryAccessArgumentProvider())
     options.compilerArgs.addAll(
         listOf(
             "-parameters",

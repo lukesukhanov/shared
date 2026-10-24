@@ -1,7 +1,14 @@
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        gradlePluginPortal()
+        mavenCentral()
+        gradlePluginPortal {
+            content {
+                includeGroup("io.freefair.gradle")
+                includeGroup("net.ltgt.gradle")
+                includeGroup("org.gradle.toolchains")
+            }
+        }
     }
     versionCatalogs {
         create("libs") {

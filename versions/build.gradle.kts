@@ -4,14 +4,8 @@ plugins {
     id("ru.lukesv.shared.spotless")
 }
 
-val starters =
-    layout.settingsDirectory.asFile
-        .listFiles { dir ->
-            dir.name.endsWith("-starter") && dir.resolve("build.gradle.kts").isFile
-        }.orEmpty()
-        .map {
-            it.name
-        }.sorted()
+@Suppress("UNCHECKED_CAST")
+val starters = extra["starters"] as List<String>
 
 catalog {
     versionCatalog {
