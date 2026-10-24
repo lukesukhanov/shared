@@ -5,6 +5,7 @@ plugins {
 val buildLogic = gradle.includedBuild("build-logic")
 
 tasks.register("publishToMavenLocal") {
+    group = "publishing"
     dependsOn(buildLogic.task(":publishToMavenLocal"))
 }
 
