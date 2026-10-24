@@ -1,4 +1,3 @@
-import gradle.kotlin.dsl.accessors._900d18cc2d77889209527ae70d7d6b0f.api
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 
