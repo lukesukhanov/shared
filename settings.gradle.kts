@@ -24,4 +24,5 @@ include(
     "s3-starter",
     "service-starter",
     "shared-utils",
+    "versions",
 )

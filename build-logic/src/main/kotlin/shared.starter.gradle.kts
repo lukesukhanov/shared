@@ -1,5 +1,5 @@
 plugins {
-    id("shared.java-library")
+    id("shared.library")
 }
 
 dependencies {
