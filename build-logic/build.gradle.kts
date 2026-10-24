@@ -18,4 +18,5 @@ dependencies {
     implementation(libs.errorprone.plugin)
     implementation(libs.lombok.plugin)
     implementation(libs.spotless.plugin)
+    implementation(libs.spring.boot.plugin)
 }
