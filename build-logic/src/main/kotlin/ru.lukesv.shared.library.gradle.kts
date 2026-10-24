@@ -1,10 +1,6 @@
-import gradle.kotlin.dsl.accessors._e9468ae0f46ad7731f9b5e58340b39d7.java
-
 plugins {
     `java-library`
     `maven-publish`
-    id("io.freefair.lombok")
-    id("net.ltgt.errorprone")
     id("ru.lukesv.shared.java")
 }
 
