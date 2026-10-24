@@ -24,6 +24,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(
         listOf(
             "-parameters",
+            "-Xdoclint:all,-missing",
             "-Xlint:all,-processing",
             "-Werror",
         ),
@@ -32,6 +33,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.errorprone {
         if (isMainSourceSet) {
             check("NullAway", CheckSeverity.ERROR)
+            option("disableWarningsInGeneratedCode", "true")
             option("NullAway:AnnotatedPackages", "ru.lukesv")
             option("NullAway:JSpecifyMode", "true")
         } else {
