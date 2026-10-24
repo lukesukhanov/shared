@@ -2,22 +2,22 @@ plugins {
     id("ru.lukesv.shared.root")
 }
 
-val buildLogic = gradle.includedBuild("build-logic")
+val conventions = gradle.includedBuild("conventions")
 
 tasks.check {
-    dependsOn(buildLogic.task(":check"))
+    dependsOn(conventions.task(":check"))
 }
 
 tasks.spotlessCheck {
-    dependsOn(buildLogic.task(":spotlessCheck"))
+    dependsOn(conventions.task(":spotlessCheck"))
 }
 
 tasks.spotlessApply {
-    dependsOn(buildLogic.task(":spotlessApply"))
+    dependsOn(conventions.task(":spotlessApply"))
 }
 
 tasks.register("publishToMavenLocal") {
     group = "publishing"
     description = "Публикует все модули и build-logic в mavenLocal"
-    dependsOn(buildLogic.task(":publishToMavenLocal"))
+    dependsOn(conventions.task(":publishToMavenLocal"))
 }
