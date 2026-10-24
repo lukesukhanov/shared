@@ -21,10 +21,6 @@ catalog {
         starters.forEach { starter ->
             library("shared-$starter", project.group.toString(), starter).versionRef("shared")
         }
-
-        plugin("shared-library", "ru.lukesv.shared.library").versionRef("shared")
-        plugin("shared-root", "ru.lukesv.shared.root").versionRef("shared")
-        plugin("shared-service", "ru.lukesv.shared.service").versionRef("shared")
     }
 }
 
