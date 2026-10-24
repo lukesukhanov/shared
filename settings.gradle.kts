@@ -8,12 +8,14 @@ plugins {
 
 rootProject.name = "shared"
 
-include(
-    "oauth-resource-server-starter",
-    "postgres-starter",
-    "redis-starter",
-    "s3-starter",
-    "service-starter",
-    "shared-utils",
-    "versions",
-)
+val starters =
+    layout.rootDirectory.asFile
+        .listFiles { dir ->
+            dir.name.endsWith("-starter") && dir.resolve("build.gradle.kts").isFile
+        }.orEmpty()
+        .map {
+            it.name
+        }.sorted()
+
+include(starters)
+include("shared-utils", "versions")
