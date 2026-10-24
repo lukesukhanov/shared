@@ -42,7 +42,6 @@ val generateSharedCoordinates =
         outputs.dir(outputDir)
         doLast {
             outputDir.get().file("SharedCoordinates.kt").asFile.apply {
-                parentFile.mkdirs()
                 writeText(
                     """
                 |internal const val SHARED_GROUP = "$sharedGroup"
