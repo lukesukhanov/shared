@@ -1,5 +1,5 @@
 plugins {
-    id("shared.starter")
+    id("ru.lukesv.shared.starter")
 }
 
 dependencies {
