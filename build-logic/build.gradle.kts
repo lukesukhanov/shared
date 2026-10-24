@@ -1,7 +1,11 @@
 plugins {
     `kotlin-dsl`
+    `maven-publish`
     alias(libs.plugins.spotless)
 }
+
+group = "ru.lukesv.shared"
+version = "0.0.0-SNAPSHOT"
 
 spotless {
     kotlin {
