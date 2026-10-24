@@ -4,8 +4,11 @@ plugins {
 }
 
 dependencies {
+    val bom = platform(versionCatalog.library("spring-boot-dependencies"))
     implementation(versionCatalog.library("shared-service-starter"))
-    annotationProcessor(platform(versionCatalog.library("spring-boot-dependencies")))
+    developmentOnly(bom)
+    testAndDevelopmentOnly(bom)
+    annotationProcessor(bom)
     annotationProcessor(versionCatalog.library("spring-boot-configuration-processor"))
     testImplementation(versionCatalog.library("spring-boot-starter-test"))
 }
