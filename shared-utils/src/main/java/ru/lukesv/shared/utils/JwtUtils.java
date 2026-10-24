@@ -73,7 +73,7 @@ public final class JwtUtils {
    *
    * @param signedJwt Подписанный JWT.
    * @param processor Процессор для обработки подписанных JWT.
-   * @return Набор клеймов подписанного JWT.
+   * @return Клеймы подписанного JWT.
    * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
    * @throws InvalidJwtException Если JWT не прошёл проверку (формат, подпись или клеймы).
    * @throws JOSEException В случае недоступности набора ключей или ошибки криптографии.
@@ -83,6 +83,7 @@ public final class JwtUtils {
       throws InvalidJwtException, JOSEException {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Objects.requireNonNull(processor, "processor");
+
     try {
       return processor.process(signedJwt, null);
     } catch (ParseException | BadJOSEException e) {
@@ -100,6 +101,7 @@ public final class JwtUtils {
    */
   public static JWTClaimsSet parseJwtUnverified(String signedJwt) {
     Objects.requireNonNull(signedJwt, "signedJwt");
+
     try {
       return SignedJWT.parse(signedJwt).getJWTClaimsSet();
     } catch (ParseException e) {
@@ -118,9 +120,11 @@ public final class JwtUtils {
   public static Optional<Instant> parseExpirationTimeUnverified(String signedJwt) {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Date expClaimValue = parseJwtUnverified(signedJwt).getExpirationTime();
+
     if (expClaimValue == null) {
       return Optional.empty();
     }
+
     return Optional.of(expClaimValue.toInstant());
   }
 
@@ -136,11 +140,33 @@ public final class JwtUtils {
   public static Optional<String> parseStringClaimUnverified(String signedJwt, String claimName) {
     Objects.requireNonNull(signedJwt, "signedJwt");
     Objects.requireNonNull(claimName, "claimName");
+
     try {
       return Optional.ofNullable(parseJwtUnverified(signedJwt).getStringClaim(claimName));
     } catch (ParseException e) {
       throw new IllegalArgumentException(
           "Failed to get claim '%s' from signed JWT".formatted(claimName), e);
+    }
+  }
+
+  /**
+   * Возвращает клейм JWT.
+   *
+   * @param jwtClaims Клеймы JWT.
+   * @param claimName Название клейма.
+   * @return Текстовый клейм JWT.
+   * @throws NullPointerException Если в качестве любого из аргументов передан {@code null}.
+   * @throws IllegalArgumentException Если не получилось получить клейм из JWT.
+   */
+  public static Optional<String> parseStringClaim(JWTClaimsSet jwtClaims, String claimName) {
+    Objects.requireNonNull(jwtClaims, "jwtClaims");
+    Objects.requireNonNull(claimName, "claimName");
+
+    try {
+      return Optional.ofNullable(jwtClaims.getStringClaim(claimName));
+    } catch (ParseException e) {
+      throw new IllegalArgumentException(
+          "Failed to get claim '%s' from JWT".formatted(claimName), e);
     }
   }
 
