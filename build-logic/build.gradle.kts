@@ -30,6 +30,34 @@ spotless {
     }
 }
 
+val generateSharedCoordinates =
+    tasks.register("generateSharedCoordinates") {
+        group = "build"
+        description = "Генерирует константы с group и version shared для settings-плагинов"
+        val sharedGroup = project.group.toString()
+        val sharedVersion = project.version.toString()
+        val outputDir = layout.buildDirectory.dir("generated/sources/sharedCoordinates/kotlin")
+        inputs.property("sharedGroup", sharedGroup)
+        inputs.property("sharedVersion", sharedVersion)
+        outputs.dir(outputDir)
+        doLast {
+            outputDir.get().file("SharedCoordinates.kt").asFile.apply {
+                parentFile.mkdirs()
+                writeText(
+                    """
+                |internal const val SHARED_GROUP = "$sharedGroup"
+                |internal const val SHARED_VERSION = "$sharedVersion"
+                |
+                    """.trimMargin(),
+                )
+            }
+        }
+    }
+
+kotlin.sourceSets.main {
+    kotlin.srcDir(generateSharedCoordinates)
+}
+
 dependencies {
     implementation(libs.errorprone.plugin)
     implementation(libs.foojay.resolver.convention.plugin)
@@ -48,13 +76,17 @@ testing {
     }
 }
 
+/** Передаёт тестам путь к каталогу версий, не делая абсолютный путь частью ключа кэша. */
+class VersionCatalogArgumentProvider(
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    val versionCatalog: RegularFile,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf("-DversionCatalog=${versionCatalog.asFile.absolutePath}")
+}
+
 tasks.test {
-    val versionCatalog = layout.projectDirectory.file("../gradle/libs.versions.toml")
-    inputs
-        .file(versionCatalog)
-        .withPropertyName("versionCatalog")
-        .withPathSensitivity(PathSensitivity.NONE)
-    systemProperty("versionCatalog", versionCatalog.asFile.absolutePath)
+    jvmArgumentProviders.add(VersionCatalogArgumentProvider(layout.projectDirectory.file("../gradle/libs.versions.toml")))
     systemProperty("sharedGroup", project.group.toString())
     systemProperty("sharedVersion", project.version.toString())
 }
