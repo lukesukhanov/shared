@@ -24,7 +24,7 @@ public final class ServiceException extends RuntimeException {
   private final ServiceError serviceError;
 
   /** Данные ошибки. */
-  private final @Nullable Map<String, Object> errorData;
+  private final transient @Nullable Map<String, Object> errorData;
 
   // endregion
   // region Constructors
