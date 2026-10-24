@@ -18,6 +18,6 @@ tasks.spotlessApply {
 
 tasks.register("publishToMavenLocal") {
     group = "publishing"
-    description = "Публикует все модули и build-logic в mavenLocal"
+    description = "Публикует все модули в mavenLocal"
     dependsOn(conventions.task(":publishToMavenLocal"))
 }
