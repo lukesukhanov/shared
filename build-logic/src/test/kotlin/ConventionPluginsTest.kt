@@ -59,6 +59,29 @@ class ConventionPluginsTest {
         assertThat(result.output).containsPattern("Version '[\\w-]+' not found in catalog 'libs'")
     }
 
+    @Test
+    @DisplayName("Settings-плагин подключает каталог shared из mavenLocal, и конвенции применяются по id без версии")
+    fun settingsPlugin_catalogInMavenLocal_configuresAllTasks() {
+        val mavenLocal = writeVersionsCatalogToMavenLocal()
+        projectDir.resolve("settings.gradle.kts").writeText(
+            """
+            plugins {
+                id("ru.lukesv.shared.settings")
+            }
+
+            rootProject.name = "fixture"
+
+            """.trimIndent(),
+        )
+        writeBuildScript("ru.lukesv.shared.root")
+
+        val result =
+            runner("tasks", "--all", "--configuration-cache", "-Dmaven.repo.local=${mavenLocal.invariantSeparatorsPath}")
+                .build()
+
+        assertThat(result.output).contains("Configuration cache entry stored.")
+    }
+
     // endregion
 
     // region Private
@@ -97,6 +120,47 @@ class ConventionPluginsTest {
             |$includes
             """.trimMargin(),
         )
+    }
+
+    /** Кладёт в отдельный mavenLocal каталог `versions` с теми же метаданными, что публикует модуль `versions`. */
+    private fun writeVersionsCatalogToMavenLocal(): File {
+        val group = System.getProperty("sharedGroup")
+        val version = System.getProperty("sharedVersion")
+        val mavenLocal = projectDir.resolve("m2")
+        val artifactDir = mavenLocal.resolve("${group.replace('.', '/')}/versions/$version").apply { mkdirs() }
+        val catalogFileName = "versions-$version.toml"
+        File(System.getProperty("versionCatalog")).copyTo(artifactDir.resolve(catalogFileName))
+        artifactDir.resolve("versions-$version.pom").writeText(
+            """
+            |<?xml version="1.0" encoding="UTF-8"?>
+            |<project xmlns="http://maven.apache.org/POM/4.0.0">
+            |  <!-- do_not_remove: published-with-gradle-metadata -->
+            |  <modelVersion>4.0.0</modelVersion>
+            |  <groupId>$group</groupId>
+            |  <artifactId>versions</artifactId>
+            |  <version>$version</version>
+            |  <packaging>toml</packaging>
+            |</project>
+            |
+            """.trimMargin(),
+        )
+        artifactDir.resolve("versions-$version.module").writeText(
+            """
+            |{
+            |  "formatVersion": "1.1",
+            |  "component": { "group": "$group", "module": "versions", "version": "$version" },
+            |  "variants": [
+            |    {
+            |      "name": "versionCatalogElements",
+            |      "attributes": { "org.gradle.category": "platform", "org.gradle.usage": "version-catalog" },
+            |      "files": [{ "name": "$catalogFileName", "url": "$catalogFileName" }]
+            |    }
+            |  ]
+            |}
+            |
+            """.trimMargin(),
+        )
+        return mavenLocal
     }
 
     private fun writeBuildScript(pluginId: String) {
