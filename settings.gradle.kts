@@ -3,7 +3,7 @@ pluginManagement {
 }
 
 plugins {
-    id("ru.lukesv.shared.settings-base")
+    id("ru.lukesv.shared.base-settings")
 }
 
 rootProject.name = "shared"
