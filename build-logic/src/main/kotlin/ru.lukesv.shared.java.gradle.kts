@@ -12,7 +12,6 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(versionCatalog.version("java").toInt())
     }
-    withSourcesJar()
 }
 
 spotless {
