@@ -1,21 +1,17 @@
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention")
+    id("ru.lukesv.shared.settings-base")
 }
 
 dependencyResolutionManagement {
-    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         exclusiveContent {
             forRepository { mavenLocal() }
-            filter { includeGroup("ru.lukesv.shared") }
+            filter { includeGroup(SHARED_GROUP) }
         }
-        mavenCentral()
     }
     versionCatalogs {
         create("libs") {
-            from("ru.lukesv.shared:versions:${providers.gradleProperty("sharedVersion").get()}")
+            from("$SHARED_GROUP:versions:$SHARED_VERSION")
         }
     }
 }
-
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
