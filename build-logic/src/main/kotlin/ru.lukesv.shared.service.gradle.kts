@@ -25,7 +25,7 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-parameters")
     options.errorprone {
         check("NullAway", CheckSeverity.ERROR)
-        option("NullAway:AnnotatedPackages", "ru.lukesv.login")
+        option("NullAway:AnnotatedPackages", "ru.lukesv")
         option("NullAway:JSpecifyMode", "true")
     }
 }
