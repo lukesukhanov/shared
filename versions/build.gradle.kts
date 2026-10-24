@@ -1,6 +1,7 @@
 plugins {
     `maven-publish`
     `version-catalog`
+    id("ru.lukesv.shared.spotless")
 }
 
 val starters =
