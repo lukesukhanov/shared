@@ -1,7 +1,9 @@
 package ru.lukesv.shared.starters.service.codes;
 
+import java.io.Serializable;
+
 /** Сервисная ошибка. */
-public interface ServiceError {
+public interface ServiceError extends Serializable {
   // region Public
 
   /**
