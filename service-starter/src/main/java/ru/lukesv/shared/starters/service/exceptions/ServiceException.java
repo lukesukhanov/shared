@@ -1,5 +1,6 @@
 package ru.lukesv.shared.starters.service.exceptions;
 
+import java.io.Serial;
 import java.util.Map;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
@@ -9,6 +10,11 @@ import ru.lukesv.shared.starters.service.codes.ServiceError;
 /** Исключение, связанное с сервисной ошибкой. */
 @Getter
 public final class ServiceException extends RuntimeException {
+  // region Constants
+
+  @Serial private static final long serialVersionUID = 1L;
+
+  // endregion
   // region Fields
 
   /** Код http ответа. */
