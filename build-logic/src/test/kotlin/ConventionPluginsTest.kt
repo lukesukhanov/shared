@@ -65,10 +65,12 @@ class ConventionPluginsTest {
 
     private fun writeSharedSettings(vararg includedProjects: String) {
         val catalogFile = File(System.getProperty("versionCatalog")).invariantSeparatorsPath
+        val group = System.getProperty("sharedGroup")
+        val version = System.getProperty("sharedVersion")
         writeSettings(
             listOf(
                 """from(files("$catalogFile"))""",
-                """library("shared-service-starter", "ru.lukesv.shared", "service-starter").version("0.0.0-SNAPSHOT")""",
+                """library("shared-service-starter", "$group", "service-starter").version("$version")""",
             ),
             *includedProjects,
         )
@@ -113,7 +115,7 @@ class ConventionPluginsTest {
             .create()
             .withProjectDir(projectDir)
             .withPluginClasspath()
-            .withArguments(*arguments, "--stacktrace")
+            .withArguments(*arguments, "--warning-mode=fail", "--stacktrace")
 
     // endregion
 }

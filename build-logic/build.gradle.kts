@@ -54,4 +54,6 @@ tasks.test {
         .withPropertyName("versionCatalog")
         .withPathSensitivity(PathSensitivity.NONE)
     systemProperty("versionCatalog", versionCatalog.asFile.absolutePath)
+    systemProperty("sharedGroup", project.group.toString())
+    systemProperty("sharedVersion", project.version.toString())
 }
