@@ -4,10 +4,8 @@ plugins {
 
 val buildLogic = gradle.includedBuild("build-logic")
 
-tasks.register("publishToMavenLocal") {
-    group = "publishing"
-    description = "Публикует все модули и build-logic в mavenLocal"
-    dependsOn(buildLogic.task(":publishToMavenLocal"))
+tasks.check {
+    dependsOn(buildLogic.task(":check"))
 }
 
 tasks.spotlessCheck {
@@ -16,4 +14,10 @@ tasks.spotlessCheck {
 
 tasks.spotlessApply {
     dependsOn(buildLogic.task(":spotlessApply"))
+}
+
+tasks.register("publishToMavenLocal") {
+    group = "publishing"
+    description = "Публикует все модули и build-logic в mavenLocal"
+    dependsOn(buildLogic.task(":publishToMavenLocal"))
 }
