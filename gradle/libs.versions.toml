@@ -24,6 +24,7 @@ equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", ve
 errorprone-core = { group = "com.google.errorprone", name = "error_prone_core", version.ref = "errorprone-core" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 jedis = { group = "redis.clients", name = "jedis" }
+mockito-core = { group = "org.mockito", name = "mockito-core" }
 jspecify = { group = "org.jspecify", name = "jspecify" }
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 nullaway = { group = "com.uber.nullaway", name = "nullaway", version.ref = "nullaway" }
