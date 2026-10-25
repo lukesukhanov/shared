@@ -11,6 +11,7 @@ ktlint = "1.8.0"
 nimbus-jose-jwt = "10.10"
 nullaway = "0.14.2"
 spring-boot = "4.1.1"
+spring-cloud = "5.0.4"
 
 [libraries]
 
@@ -42,4 +43,5 @@ spring-boot-starter-restclient = { group = "org.springframework.boot", name = "s
 spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }
 spring-boot-starter-validation = { group = "org.springframework.boot", name = "spring-boot-starter-validation" }
 spring-boot-starter-webmvc = { group = "org.springframework.boot", name = "spring-boot-starter-webmvc" }
+spring-cloud-starter-gateway = { group = "org.springframework.cloud", name = "spring-cloud-starter-gateway-server-webmvc", version.ref = "spring-cloud" }
 testcontainers = { group = "org.testcontainers", name = "testcontainers" }
