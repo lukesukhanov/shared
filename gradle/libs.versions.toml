@@ -41,3 +41,4 @@ spring-boot-starter-restclient = { group = "org.springframework.boot", name = "s
 spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }
 spring-boot-starter-validation = { group = "org.springframework.boot", name = "spring-boot-starter-validation" }
 spring-boot-starter-webmvc = { group = "org.springframework.boot", name = "spring-boot-starter-webmvc" }
+testcontainers = { group = "org.testcontainers", name = "testcontainers" }
