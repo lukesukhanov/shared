@@ -294,6 +294,60 @@ class JwtUtilsTest {
   }
 
   // endregion
+  // region parseJwtUnverified(String)
+
+  @Test
+  @DisplayName("parseJwtUnverified(String) возвращает клеймы JWT")
+  void parseJwtUnverified_jwtIsValid_returnsClaims() throws Exception {
+    JWTClaimsSet claims = validClaims().build();
+    assertThat(JwtUtils.parseJwtUnverified(sign(claims, signingKey)).toJSONObject())
+        .isEqualTo(claims.toJSONObject());
+  }
+
+  @Test
+  @DisplayName("parseJwtUnverified(String) не проверяет подпись и срок действия JWT")
+  void parseJwtUnverified_jwtIsUnverifiable_returnsClaims() throws Exception {
+    JWTClaimsSet claims =
+        validClaims()
+            .issuer("https://other.com")
+            .expirationTime(Date.from(Instant.now().minus(5, ChronoUnit.MINUTES)))
+            .build();
+    String signedJwt = sign(claims, new RSAKeyGenerator(2048).keyID("foreign-key").generate());
+    assertThat(JwtUtils.parseJwtUnverified(signedJwt).toJSONObject())
+        .isEqualTo(claims.toJSONObject());
+  }
+
+  @Test
+  @DisplayName("parseJwtUnverified(String) бросает IllegalArgumentException, если JWT не подписан")
+  void parseJwtUnverified_jwtIsUnsigned_throwsIllegalArgumentException() {
+    String plainJwt = new PlainJWT(validClaims().build()).serialize();
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> JwtUtils.parseJwtUnverified(plainJwt))
+        .withMessage("Failed to parse signed JWT");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "not-a-jwt", "a.b.c"})
+  @DisplayName(
+      "parseJwtUnverified(String) бросает IllegalArgumentException, если JWT имеет неверный "
+          + "формат")
+  void parseJwtUnverified_jwtIsMalformed_throwsIllegalArgumentException(String signedJwt) {
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> JwtUtils.parseJwtUnverified(signedJwt))
+        .withMessage("Failed to parse signed JWT");
+  }
+
+  @Test
+  @DisplayName(
+      "parseJwtUnverified(String) бросает NullPointerException, если в качестве signedJwt "
+          + "передан null")
+  void parseJwtUnverified_signedJwtIsNull_throwsNullPointerException() {
+    assertThatNullPointerException()
+        .isThrownBy(() -> JwtUtils.parseJwtUnverified(null))
+        .withMessage("signedJwt");
+  }
+
+  // endregion
   // region parseExpirationTimeUnverified(String)
 
   @Test
@@ -332,7 +386,7 @@ class JwtUtilsTest {
       String signedJwt) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> JwtUtils.parseExpirationTimeUnverified(signedJwt))
-        .withMessage("Failed to get claim 'exp' from signed JWT");
+        .withMessage("Failed to parse signed JWT");
   }
 
   @Test
@@ -398,7 +452,7 @@ class JwtUtilsTest {
   void parseStringClaimUnverified_jwtIsMalformed_throwsIllegalArgumentException(String signedJwt) {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, JwtClaims.SUB))
-        .withMessage("Failed to get claim 'sub' from signed JWT");
+        .withMessage("Failed to parse signed JWT");
   }
 
   @Test
@@ -419,6 +473,54 @@ class JwtUtilsTest {
     String signedJwt = sign(validClaims().build(), signingKey);
     assertThatNullPointerException()
         .isThrownBy(() -> JwtUtils.parseStringClaimUnverified(signedJwt, null))
+        .withMessage("claimName");
+  }
+
+  // endregion
+  // region parseStringClaim(JWTClaimsSet, String)
+
+  @Test
+  @DisplayName("parseStringClaim(JWTClaimsSet, String) возвращает текстовый клейм")
+  void parseStringClaim_claimIsPresent_returnsIt() {
+    assertThat(JwtUtils.parseStringClaim(validClaims().build(), JwtClaims.SUB))
+        .contains(TEST_SUBJECT);
+  }
+
+  @Test
+  @DisplayName("parseStringClaim(JWTClaimsSet, String) возвращает пустой Optional, если клейма нет")
+  void parseStringClaim_claimIsAbsent_returnsEmpty() {
+    assertThat(JwtUtils.parseStringClaim(validClaims().build(), JwtClaims.NONCE)).isEmpty();
+  }
+
+  @Test
+  @DisplayName(
+      "parseStringClaim(JWTClaimsSet, String) бросает IllegalArgumentException, если клейм не "
+          + "текстовый")
+  void parseStringClaim_claimIsNotString_throwsIllegalArgumentException() {
+    JWTClaimsSet claims = validClaims().claim("count", 42).build();
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> JwtUtils.parseStringClaim(claims, "count"))
+        .withMessage("Failed to get claim 'count' from JWT");
+  }
+
+  @Test
+  @DisplayName(
+      "parseStringClaim(JWTClaimsSet, String) бросает NullPointerException, если в качестве "
+          + "jwtClaims передан null")
+  void parseStringClaim_jwtClaimsIsNull_throwsNullPointerException() {
+    assertThatNullPointerException()
+        .isThrownBy(() -> JwtUtils.parseStringClaim(null, JwtClaims.SUB))
+        .withMessage("jwtClaims");
+  }
+
+  @Test
+  @DisplayName(
+      "parseStringClaim(JWTClaimsSet, String) бросает NullPointerException, если в качестве "
+          + "claimName передан null")
+  void parseStringClaim_claimNameIsNull_throwsNullPointerException() {
+    JWTClaimsSet claims = validClaims().build();
+    assertThatNullPointerException()
+        .isThrownBy(() -> JwtUtils.parseStringClaim(claims, null))
         .withMessage("claimName");
   }
 
