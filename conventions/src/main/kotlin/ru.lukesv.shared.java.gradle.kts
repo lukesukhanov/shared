@@ -44,6 +44,15 @@ tasks.withType<JavaCompile>().configureEach {
     }
 }
 
+val mockitoAgent =
+    configurations.create("mockitoAgent") {
+        isCanBeConsumed = false
+    }
+
+tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(MockitoAgentArgumentProvider(mockitoAgent))
+}
+
 testing {
     suites {
         named<JvmTestSuite>("test") {
@@ -60,4 +69,8 @@ dependencies {
     errorprone(versionCatalog.library("nullaway"))
     testImplementation(versionCatalog.library("assertj-core"))
     testImplementation(versionCatalog.library("equalsverifier"))
+    mockitoAgent(bom)
+    mockitoAgent(versionCatalog.library("mockito-core")) {
+        isTransitive = false
+    }
 }
