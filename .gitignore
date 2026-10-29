@@ -32,5 +32,5 @@ build/
 # Kotlin
 .kotlin/
 
-# Claude
-CLAUDE.md
+# ChatGPT.
+AGENTS.md
