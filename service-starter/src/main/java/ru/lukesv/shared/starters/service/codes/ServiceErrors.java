@@ -48,7 +48,13 @@ public enum ServiceErrors implements ServiceError {
   SERVICE_UNAVAILABLE("001.0012", "http.request.serviceUnavailable"),
 
   /** Запрос отклонён. */
-  REQUEST_REJECTED("001.0013", "http.request.rejected");
+  REQUEST_REJECTED("001.0013", "http.request.rejected"),
+
+  // endregion
+  // region 001.0100 User
+
+  /** Пользователь принадлежит другому пользователю на стороне OAuth провайдера. */
+  USER_DOESNT_BELONG_TO_OAUTH_USER("001.0101", "user.doesntBelongToOAuthUser");
 
   // endregion
   // endregion
