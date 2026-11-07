@@ -3,7 +3,6 @@ package ru.lukesv.shared.starters.service.dtos;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -11,7 +10,6 @@ import ru.lukesv.shared.starters.service.exceptions.ServiceException;
 
 /** Тело ответа с сервисной ошибкой. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
 @Getter
 public class ServiceErrorResponseBodyDTO {
   // region Fields
@@ -31,11 +29,10 @@ public class ServiceErrorResponseBodyDTO {
 
   public static ServiceErrorResponseBodyDTO of(
       ServiceException serviceException, String errorMessage) {
-    return ServiceErrorResponseBodyDTO.builder()
-        .errorCode(serviceException.getServiceError().getCode())
-        .errorMessage(errorMessage)
-        .errorData(serviceException.getErrorData())
-        .build();
+    return new ServiceErrorResponseBodyDTO(
+        serviceException.getServiceError().getCode(),
+        errorMessage,
+        serviceException.getErrorData());
   }
 
   public static ServiceErrorResponseBodyDTO of(String errorCode, String errorMessage) {
@@ -44,11 +41,7 @@ public class ServiceErrorResponseBodyDTO {
 
   public static ServiceErrorResponseBodyDTO of(
       String errorCode, String errorMessage, @Nullable Map<String, Object> errorData) {
-    return ServiceErrorResponseBodyDTO.builder()
-        .errorCode(errorCode)
-        .errorMessage(errorMessage)
-        .errorData(errorData)
-        .build();
+    return new ServiceErrorResponseBodyDTO(errorCode, errorMessage, errorData);
   }
 
   // endregion
