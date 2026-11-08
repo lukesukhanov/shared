@@ -28,23 +28,29 @@ public class ServiceValidations {
   // region Request params
 
   /**
-   * Проверяет, что значение указанного параметра задано и не является строкой из одних пробельных
-   * символов.
+   * Проверяет, что значение указанного параметра задано.
    *
    * @param paramName Название параметра.
    * @param paramValue Значение параметра.
-   * @throws ServiceException С ошибкой {@link
-   *     ServiceErrors#REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED}, если значение не задано, и {@link
-   *     ServiceErrors#BLANK_STRING_PARAMETER}, если оно состоит из одних пробельных символов.
+   * @throws ServiceException В случае ошибки валидации.
    */
-  public void requireNotBlankRequestParam(String paramName, @Nullable String paramValue) {
+  public void requireRequestParamSpecified(String paramName, @Nullable String paramValue) {
     if (paramValue == null) {
       throw new ServiceException(
           HttpStatus.BAD_REQUEST,
           ServiceErrors.REQUIRED_REQUEST_PARAMETER_NOT_SPECIFIED,
           Map.of(ServiceErrorDataKeys.REQUEST_PARAMETER_NAME, paramName));
     }
+  }
 
+  /**
+   * Проверяет, что значение указанного параметра не является строкой из одних пробельных символов.
+   *
+   * @param paramName Название параметра.
+   * @param paramValue Значение параметра.
+   * @throws ServiceException В случае ошибки валидации.
+   */
+  public void requireNotBlankRequestParam(String paramName, String paramValue) {
     if (paramValue.isBlank()) {
       throw new ServiceException(
           HttpStatus.BAD_REQUEST,
