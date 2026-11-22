@@ -17,15 +17,12 @@ spring-cloud = "5.0.4"
 
 apache-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3" }
 apache-commons-text = { group = "org.apache.commons", name = "commons-text", version.ref = "apache-commons-text" }
-assertj-core = { group = "org.assertj", name = "assertj-core" }
 aws-apache5-client = { group = "software.amazon.awssdk", name = "apache5-client" }
 aws-bom = { group = "software.amazon.awssdk", name = "bom", version.ref = "aws-bom" }
 aws-s3 = { group = "software.amazon.awssdk", name = "s3" }
-equalsverifier = { group = "nl.jqno.equalsverifier", name = "equalsverifier", version.ref = "equalsverifier" }
 errorprone-core = { group = "com.google.errorprone", name = "error_prone_core", version.ref = "errorprone-core" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 jedis = { group = "redis.clients", name = "jedis" }
-mockito-core = { group = "org.mockito", name = "mockito-core" }
 jspecify = { group = "org.jspecify", name = "jspecify" }
 nimbus-jose-jwt = { group = "com.nimbusds", name = "nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 nullaway = { group = "com.uber.nullaway", name = "nullaway", version.ref = "nullaway" }
