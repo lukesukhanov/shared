@@ -1,7 +1,6 @@
 plugins {
     java
     id("io.freefair.lombok")
-    id("ru.lukesv.shared.style")
 }
 
 java {

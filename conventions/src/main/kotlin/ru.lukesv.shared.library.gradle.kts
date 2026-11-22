@@ -2,6 +2,8 @@ plugins {
     `java-library`
     `maven-publish`
     id("ru.lukesv.shared.java")
+    id("ru.lukesv.shared.static-analysis")
+    id("ru.lukesv.shared.style")
 }
 
 java {
