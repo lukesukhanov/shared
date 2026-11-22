@@ -1,5 +1,5 @@
 plugins {
-    id("ru.lukesv.shared.base-settings")
+    id("ru.lukesv.shared.base")
 }
 
 dependencyResolutionManagement {
