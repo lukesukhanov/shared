@@ -1,5 +1,8 @@
 plugins {
-    id("ru.lukesv.shared.library")
+    id("org.springframework.boot")
+    id("ru.lukesv.shared.java")
+    id("ru.lukesv.shared.static-analysis")
+    id("ru.lukesv.shared.style")
 }
 
 dependencies {
