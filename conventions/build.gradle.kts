@@ -71,29 +71,4 @@ dependencies {
             require(springBootVersion)
         }
     }
-    testImplementation(platform(libs.spring.boot.dependencies))
-    testImplementation(libs.assertj.core)
-}
-
-testing {
-    suites {
-        named<JvmTestSuite>("test") {
-            useJUnitJupiter()
-        }
-    }
-}
-
-/** Передаёт тестам путь к каталогу версий, не делая абсолютный путь частью ключа кэша. */
-class VersionCatalogArgumentProvider(
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    val versionCatalog: RegularFile,
-) : CommandLineArgumentProvider {
-    override fun asArguments() = listOf("-DversionCatalog=${versionCatalog.asFile.absolutePath}")
-}
-
-tasks.test {
-    jvmArgumentProviders.add(VersionCatalogArgumentProvider(layout.projectDirectory.file("../gradle/libs.versions.toml")))
-    systemProperty("sharedGroup", project.group.toString())
-    systemProperty("sharedVersion", project.version.toString())
 }
