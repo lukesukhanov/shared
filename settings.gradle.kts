@@ -8,14 +8,13 @@ plugins {
 
 rootProject.name = "shared"
 
-val starters =
-    listOf(
-        "oauth-resource-server-starter",
-        "postgres-starter",
-        "redis-starter",
-        "s3-starter",
-        "service-starter",
-    )
+val starters = listOf(
+    "oauth-resource-server-starter",
+    "postgres-starter",
+    "redis-starter",
+    "s3-starter",
+    "service-starter",
+)
 
 include(starters)
 include("shared-utils", "versions")
