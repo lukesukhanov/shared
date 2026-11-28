@@ -1,8 +1,16 @@
 # shared
 
-Общие артефакты GradeUp: Gradle-плагины, Spring Boot стартеры, утилиты и каталог версий.
-Репозиторий не запускается как сервис: он публикует библиотеки в `mavenLocal`, которые
-подключают `auth`, `web-bff` и `gradeup-learning`.
+Общие Gradle-плагины, Spring Boot стартеры и утилиты для Java-сервисов. Репозиторий не
+запускается как отдельный сервис: он публикует библиотеки, которые подключают другие проекты.
+
+## Назначение
+
+Репозиторий собирает переиспользуемую основу для сервисов:
+
+- единые Gradle-конвенции и каталог версий;
+- стартеры Spring Boot с типовыми настройками;
+- общие утилиты и контракты ошибок;
+- единые правила статического анализа и форматирования.
 
 ## Стек
 
@@ -21,7 +29,7 @@
 | `postgres-starter` | JDBC, Liquibase, PostgreSQL driver. |
 | `redis-starter` | Jedis и настроенный `RedisClient`. |
 | `oauth-resource-server-starter` | Stateless security-цепочка OAuth2 resource server. |
-| `s3-starter` | AWS S3 client; сервисами пока не используется. |
+| `s3-starter` | AWS S3 client. |
 | `versions` | Публикуемый каталог версий `ru.lukesv.shared:versions` с алиасами `shared-*`. |
 
 ## Быстрый старт
@@ -33,19 +41,21 @@
 
 Первый запуск скачивает JDK 25 и Gradle через wrapper. Для сборки нужен доступ в Maven Central.
 
-## Как подключают сервисы
+## Как подключают потребители
 
-- `auth`, `web-bff` и `gradeup-learning` резолвят `ru.lukesv.shared.*` только из `mavenLocal`.
-- `web-bff` дополнительно берёт `ru.lukesv.auth:shared` из `mavenLocal`.
-- После любых правок в `shared` публикацию нужно повторить, иначе сервисы соберутся против
-  старого артефакта из `~/.m2`.
-- Версия репозитория задаётся в `gradle.properties` (`1.0.0`) и должна совпадать с пинами в
-  `settings.gradle.kts` сервисов.
+- Сервисы-потребители резолвят `ru.lukesv.shared.*` из `mavenLocal` или из внутреннего
+  Maven-репозитория.
+- Версия репозитория задаётся в `gradle.properties` и должна совпадать с пинами в
+  `settings.gradle.kts` потребителей.
+- После любых правок в `shared` публикацию нужно повторить, иначе потребители соберутся против
+  старого артефакта.
 
 ```bash
-(cd ../shared && ./gradlew publishToMavenLocal)
-(cd ../auth && ./gradlew :shared:publishToMavenLocal)
+./gradlew publishToMavenLocal
 ```
+
+Для командной работы `mavenLocal` лучше заменить на внутренний репозиторий (Nexus, Artifactory
+или аналог) с теми же координатами `ru.lukesv.shared:*`.
 
 ## Правила зависимостей
 
@@ -70,10 +80,7 @@
 `./gradlew check` — основная проверка: компиляция, Error Prone/NullAway, Spotless. Тестовых
 исходников и CI в репозитории нет.
 
-## Связанные репозитории
+## Соседние репозитории
 
-- [`auth`](../auth/README.md)
-- [`web-bff`](../web-bff/README.md)
-- [`gradeup-learning`](../gradeup-learning/README.md)
-- [`gradeup-ui`](../gradeup-ui/README.md)
-- [`gradeup-devops`](../gradeup-devops/README.md)
+- [`auth`](../auth/README.md) — OIDC-сервис и общий модуль контрактов cookie/Redis.
+- [`web-bff`](../web-bff/README.md) — API-шлюз.
